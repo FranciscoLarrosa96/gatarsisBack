@@ -2,11 +2,7 @@ import { Logger } from "@nestjs/common";
 import { SendMailOptions } from "nodemailer";
 import { DomainError } from "../common/domain-error";
 import { AdoptionMailConfig } from "./adoption.config";
-import {
-  CreateAdoptionApplicationDto,
-  HomeSafetyStatus,
-  HousingType,
-} from "./adoption.dto";
+import { validApplication } from "../../test/adoption-application.fixture";
 import { AdoptionMailTransport } from "./adoption-mail.transport";
 import { AdoptionsService } from "./adoptions.service";
 import { DataSource } from "typeorm";
@@ -116,41 +112,26 @@ function enabledConfig(): AdoptionMailConfig {
 }
 
 function fakeDataSource(): DataSource {
+  const records = new Map<string, { id: string; emailDelivered: boolean }>();
+  const queryBuilder = {
+    insert: () => queryBuilder,
+    values: (row: { id: string; emailDelivered: boolean }) => ({
+      orIgnore: () => ({
+        execute: async () => {
+          if (!records.has(row.id)) records.set(row.id, row);
+        },
+      }),
+    }),
+  };
   return {
     getRepository: () => ({
-      save: jest.fn().mockResolvedValue({ id: "application-id" }),
-      update: jest.fn().mockResolvedValue({ affected: 1 }),
+      findOneBy: async ({ id }: { id: string }) => records.get(id) ?? null,
+      createQueryBuilder: () => queryBuilder,
+    }),
+    transaction: (callback: (manager: unknown) => unknown) => callback({
+      findOneOrFail: async (_entity: unknown, { where }: { where: { id: string } }) => records.get(where.id),
+      update: async (_entity: unknown, { id }: { id: string }, patch: { emailDelivered: boolean }) =>
+        Object.assign(records.get(id)!, patch),
     }),
   } as unknown as DataSource;
-}
-
-function validApplication(): CreateAdoptionApplicationDto {
-  return {
-    applicant: {
-      fullName: "Ana Pérez",
-      email: "ana@example.com",
-      phone: "2494000000",
-    },
-    home: {
-      hasOtherPets: false,
-      householdAgrees: true,
-      housingType: HousingType.OWNED,
-      trustedCaregiver: true,
-    },
-    adaptation: { willingToSupportAdaptation: true },
-    care: {
-      hasStableIncome: true,
-      canCoverVetEmergency: true,
-      previousPetsDeathContext: "No tuve mascotas anteriormente.",
-    },
-    safety: { homeSafetyStatus: HomeSafetyStatus.PROTECTED },
-    commitments: {
-      acceptsMandatoryNeutering: true,
-      commitsNeuteringProof: true,
-      acceptsFollowUp: true,
-      acceptsResponsibleReturnClause: true,
-      acceptsLongTermCommitment: true,
-    },
-    website: "",
-  };
 }

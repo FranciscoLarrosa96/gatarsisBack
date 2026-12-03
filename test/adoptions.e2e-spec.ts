@@ -3,7 +3,7 @@ import { Test } from "@nestjs/testing";
 import { SendMailOptions } from "nodemailer";
 import request = require("supertest");
 import { ADOPTION_MAIL_TRANSPORT } from "../src/adoptions/adoption.config";
-import { HomeSafetyStatus, HousingType } from "../src/adoptions/adoption.dto";
+import { validApplication } from "./adoption-application.fixture";
 import { AdoptionMailTransport } from "../src/adoptions/adoption-mail.transport";
 import { DataSource } from "typeorm";
 import { AppModule } from "../src/app.module";
@@ -93,7 +93,7 @@ describe("adoption applications (e2e)", () => {
       subject: "Nueva solicitud de adopción — Ana Pérez",
     });
     expect(transport.messages[0].html).toContain("CONTACTO");
-    expect(transport.messages[0].text).toContain("HOGAR Y EXPERIENCIA");
+    expect(transport.messages[0].text).toContain("Tu hogar");
   });
 
   it("rejects invalid email and missing required fields", async () => {
@@ -101,19 +101,18 @@ describe("adoption applications (e2e)", () => {
     invalidEmail.applicant.email = "invalid";
     await post(invalidEmail).expect(400);
 
-    const missingApplicant = validApplication() as Record<string, unknown>;
-    delete missingApplicant.applicant;
+    const missingApplicant: object = { ...validApplication(), applicant: undefined };
     await post(missingApplicant).expect(400);
     expect(transport.messages).toHaveLength(0);
   });
 
   it("enforces conditional validation for other pets and rented homes", async () => {
     const otherPets = validApplication();
-    otherPets.home.hasOtherPets = true;
+    otherPets.answers.hasOtherPets = "yes";
     await post(otherPets).expect(400);
 
     const rental = validApplication();
-    rental.home.housingType = HousingType.RENTED;
+    rental.answers.housingType = "rented";
     await post(rental).expect(400);
     expect(transport.messages).toHaveLength(0);
   });
@@ -155,6 +154,59 @@ describe("adoption applications (e2e)", () => {
     expect(statuses).toEqual([201, 201, 201, 201, 201, 429]);
   });
 
+  it("rejects underage applicants and missing or false attestations", async () => {
+    const application = validApplication();
+    application.answers.age = "17";
+    await post(application).expect(400);
+    application.answers.age = "18";
+    for (const key of ["acceptsTerms", "acceptsLongTerm", "attestsAccuracy"]) {
+      application.answers[key] = "no";
+      await post(application).expect(400);
+      application.answers[key] = "yes";
+    }
+    await post(application).expect(201);
+    expect(transport.messages).toHaveLength(1);
+  });
+
+  it("requires species-specific answers and strips inactive fields before persistence and email", async () => {
+    const application = validApplication();
+    Object.assign(application.answers, {
+      hasOtherPets: "yes",
+      petSpecies: ["dog"],
+      petsDescription: "Un perro.",
+      petsReaction: "Se muestra tranquilo.",
+      hasRegularVet: "no",
+      petsNeutered: "pending",
+      petIntroduction: "Los presentaría de forma gradual.",
+      catVaccination: "no",
+      rentalAllowsPets: "unknown",
+    });
+    await post(application).expect(400);
+    application.answers.dogVaccination = "pending";
+    await post(application).expect(201);
+    const [row] = await ds.query("SELECT application_data FROM adoption_applications");
+    expect(row.application_data.answers).toMatchObject({ dogVaccination: "pending" });
+    expect(row.application_data.answers).not.toHaveProperty("catVaccination");
+    expect(row.application_data.answers).not.toHaveProperty("rentalAllowsPets");
+    expect(row.application_data.conditionsVersion).toBe(application.conditionsVersion);
+    expect(Number.isNaN(Date.parse(row.application_data.acceptedAt))).toBe(false);
+    expect(transport.messages[0].text).not.toContain("triple felina");
+  });
+
+  it("stores one submission after a failed delivery, retry and repeated requests", async () => {
+    const application = validApplication();
+    transport.error = new Error("temporary mail failure");
+    await post(application).expect(503);
+    transport.error = null;
+    const responses = await Promise.all([post(application), post(application)]);
+    expect(responses.map(({ status }) => status)).toEqual([201, 201]);
+    expect(transport.messages).toHaveLength(1);
+    const rows = await ds.query("SELECT id, email_delivered FROM adoption_applications");
+    expect(rows).toEqual([{ id: application.submissionId, email_delivered: true }]);
+    application.answers.locality = "Otra localidad";
+    await post(application).expect(409);
+  });
+
   function post(body: object, ip = `203.0.113.${ipCounter++}`) {
     return request(app.getHttpServer())
       .post("/api/v1/adoptions/applications")
@@ -162,34 +214,3 @@ describe("adoption applications (e2e)", () => {
       .send(body);
   }
 });
-
-function validApplication() {
-  return {
-    applicant: {
-      fullName: "Ana Pérez",
-      email: "ana@example.com",
-      phone: "+54 249 4000000",
-    },
-    home: {
-      hasOtherPets: false,
-      householdAgrees: true,
-      housingType: HousingType.OWNED,
-      trustedCaregiver: true,
-    },
-    adaptation: { willingToSupportAdaptation: true },
-    care: {
-      hasStableIncome: true,
-      canCoverVetEmergency: true,
-      previousPetsDeathContext: "No tuve mascotas anteriormente.",
-    },
-    safety: { homeSafetyStatus: HomeSafetyStatus.PROTECTED },
-    commitments: {
-      acceptsMandatoryNeutering: true,
-      commitsNeuteringProof: true,
-      acceptsFollowUp: true,
-      acceptsResponsibleReturnClause: true,
-      acceptsLongTermCommitment: true,
-    },
-    website: "",
-  };
-}

@@ -1,29 +1,8 @@
-import {
-  CreateAdoptionApplicationDto,
-  HomeSafetyStatus,
-  HousingType,
-} from "./adoption.dto";
+import { ADOPTION_STEPS, ADOPTION_STEP_LABELS, answerLabel } from "./adoption-questionnaire";
+import { CreateAdoptionApplicationDto } from "./adoption.dto";
 
 type EmailRow = readonly [label: string, value: string];
 type EmailSection = { title: string; rows: readonly EmailRow[] };
-
-const yesNo = (value: boolean | undefined): string =>
-  value === undefined ? "No aplica" : value ? "Sí" : "No";
-
-const housingLabels: Record<HousingType, string> = {
-  [HousingType.OWNED]: "Propia",
-  [HousingType.RENTED]: "Alquilada",
-  [HousingType.OTHER]: "Otra",
-};
-
-const safetyLabels: Record<HomeSafetyStatus, string> = {
-  [HomeSafetyStatus.PROTECTED]: "Sí, ya cuenta con protección",
-  [HomeSafetyStatus.WILL_INSTALL]:
-    "Todavía no, pero se compromete a instalarla",
-  [HomeSafetyStatus.NO]: "No",
-  [HomeSafetyStatus.NOT_APPLICABLE]:
-    "No aplica porque no hay aberturas o balcones de riesgo",
-};
 
 export const escapeHtml = (value: string): string =>
   value.replace(
@@ -38,10 +17,39 @@ export const escapeHtml = (value: string): string =>
       })[character]!,
   );
 
+type ExpandedApplication = Pick<CreateAdoptionApplicationDto, "applicant" | "answers" | "conditionsVersion"> & {
+  acceptedAt: string;
+};
+
+const expandedSections = (application: ExpandedApplication): readonly EmailSection[] => {
+  const { answers } = application;
+  const flagged = ADOPTION_STEPS.flat().filter((question) =>
+    question.flag?.includes(String(answers[question.key])),
+  );
+  return [
+    ...ADOPTION_STEPS.map((questions, step) => ({
+      title: ADOPTION_STEP_LABELS[step],
+      rows: questions.flatMap((question): EmailRow[] => {
+        const value = answers[question.key];
+        return value === undefined ? [] : [[question.label, answerLabel(question, value)]];
+      }),
+    })),
+    {
+      title: "ACEPTACIÓN DE CONDICIONES",
+      rows: [["Versión", application.conditionsVersion], ["Fecha (UTC)", application.acceptedAt]],
+    },
+    ...(flagged.length ? [{
+      title: "RESPUESTAS PARA REVISAR",
+      rows: flagged.map((question): EmailRow => [question.label, answerLabel(question, answers[question.key])]),
+    }] : []),
+  ];
+};
+
 const sectionsFor = (
-  application: CreateAdoptionApplicationDto,
+  application: ExpandedApplication,
   catName?: string,
 ): readonly EmailSection[] => [
+
   ...(catName
     ? [{ title: "INTERÉS EN", rows: [["Michi", catName] as EmailRow] }]
     : []),
@@ -53,91 +61,11 @@ const sectionsFor = (
       ["WhatsApp / teléfono", application.applicant.phone],
     ],
   },
-  {
-    title: "HOGAR Y EXPERIENCIA",
-    rows: [
-      ["Tiene otras mascotas", yesNo(application.home.hasOtherPets)],
-      ["Veterinario/a de cabecera", yesNo(application.home.hasRegularVet)],
-      ["Vacunación al día", yesNo(application.home.vaccinationsUpToDate)],
-      ["Mascotas castradas", yesNo(application.home.petsNeutered)],
-      [
-        "Todo el hogar está de acuerdo",
-        yesNo(application.home.householdAgrees),
-      ],
-      ["Tipo de vivienda", housingLabels[application.home.housingType]],
-      [
-        "El alquiler permite animales",
-        yesNo(application.home.rentalAllowsPets),
-      ],
-      [
-        "Cuenta con persona de confianza",
-        yesNo(application.home.trustedCaregiver),
-      ],
-    ],
-  },
-  {
-    title: "ADAPTACIÓN",
-    rows: [
-      [
-        "Acompañará la adaptación",
-        yesNo(application.adaptation.willingToSupportAdaptation),
-      ],
-    ],
-  },
-  {
-    title: "SALUD Y CUIDADOS",
-    rows: [
-      ["Cuenta con ingreso fijo", yesNo(application.care.hasStableIncome)],
-      [
-        "Puede afrontar una emergencia veterinaria",
-        yesNo(application.care.canCoverVetEmergency),
-      ],
-      [
-        "Experiencia con mascotas anteriores",
-        application.care.previousPetsDeathContext,
-      ],
-    ],
-  },
-  {
-    title: "SEGURIDAD",
-    rows: [
-      [
-        "Medidas de seguridad del hogar",
-        safetyLabels[application.safety.homeSafetyStatus],
-      ],
-    ],
-  },
-  {
-    title: "CASTRACIÓN Y SEGUIMIENTO",
-    rows: [
-      [
-        "Acepta la castración obligatoria",
-        yesNo(application.commitments.acceptsMandatoryNeutering),
-      ],
-      [
-        "Se compromete a enviar comprobante",
-        yesNo(application.commitments.commitsNeuteringProof),
-      ],
-      ["Acepta seguimiento", yesNo(application.commitments.acceptsFollowUp)],
-    ],
-  },
-  {
-    title: "COMPROMISOS",
-    rows: [
-      [
-        "Acepta la cláusula de devolución responsable",
-        yesNo(application.commitments.acceptsResponsibleReturnClause),
-      ],
-      [
-        "Asume el compromiso a largo plazo",
-        yesNo(application.commitments.acceptsLongTermCommitment),
-      ],
-    ],
-  },
+  ...expandedSections(application),
 ];
 
 export const renderAdoptionEmail = (
-  application: CreateAdoptionApplicationDto,
+  application: ExpandedApplication,
   catName?: string,
 ): { html: string; text: string } => {
   const sections = sectionsFor(application, catName);

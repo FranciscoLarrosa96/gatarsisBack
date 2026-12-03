@@ -1,0 +1,53 @@
+import { randomUUID } from "node:crypto";
+import { CreateAdoptionApplicationDto } from "../src/adoptions/adoption.dto";
+import { ADOPTION_TERMS_VERSION } from "../src/adoptions/adoption-questionnaire";
+
+export function validApplication(adoptableCatId?: string): CreateAdoptionApplicationDto {
+  return {
+    adoptableCatId,
+    submissionId: randomUUID(),
+    conditionsVersion: ADOPTION_TERMS_VERSION,
+    applicant: { fullName: "Ana Pérez", email: "ana@example.com", phone: "+54 249 4000000" },
+    answers: {
+      age: '31',
+      locality: 'Tandil',
+      neighborhood: 'Centro',
+      primaryCaregiver: 'me',
+      household: 'alone',
+      hasChildren: 'no',
+      householdAgrees: 'yes',
+      housingType: 'owned',
+      timeAlone: '4to8',
+      hasOtherPets: 'no',
+      moving: 'yes',
+      travelCaregiver: 'Una persona de confianza.',
+      willingToSupportAdaptation: 'yes',
+      adaptationResponse: 'Daría tiempo para que se adapte.',
+      adaptationSpace: 'yes',
+      occupation: 'Estudiante',
+      canCoverRoutineCare: 'yes',
+      canCoverVetEmergency: 'yes',
+      foodPlan: 'Comida indicada por su veterinaria.',
+      commitsVetChecks: 'yes',
+      commitsVaccination: 'yes',
+      commitsFivFelv: 'yes',
+      hadPets: 'no',
+      hadRehomingOrLoss: 'no',
+      dwelling: 'house',
+      homeSpaces: ['windows'],
+      exteriorAccess: 'no',
+      homeSafetyStatus: 'protected',
+      willSendSafetyEvidence: 'yes',
+      acceptsMandatoryNeutering: 'yes',
+      commitsNeuteringProof: 'yes',
+      acceptsFollowUp: 'yes',
+      adoptionMotivation: 'Puedo acompañarlo a largo plazo.',
+      catMotivation: 'Quiero darle un hogar.',
+      futureChanges: 'Lo incluiría siempre en mis planes.',
+      acceptsTerms: 'yes',
+      acceptsLongTerm: 'yes',
+      attestsAccuracy: 'yes',
+    },
+    website: "",
+  };
+}

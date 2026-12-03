@@ -1,4 +1,5 @@
-import { Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { isDeepStrictEqual } from "node:util";
 import { DataSource, In } from "typeorm";
 import { AdminAuditLog } from "../admin/entities/admin-audit-log.entity";
 import { DomainError } from "../common/domain-error";
@@ -8,6 +9,7 @@ import {
   AdoptionMailConfig,
 } from "./adoption.config";
 import { CreateAdoptionApplicationDto } from "./adoption.dto";
+import { ADOPTION_QUESTIONS, AdoptionAnswers, answerError } from "./adoption-questionnaire";
 import { renderAdoptionEmail } from "./adoption-email";
 import { AdoptionMailTransport } from "./adoption-mail.transport";
 import {
@@ -123,60 +125,102 @@ export class AdoptionsService {
     requestId: string,
   ): Promise<{ success: true }> {
     this.log("adoption_application_received", requestId, "received");
+    if (application.website?.trim()) return { success: true };
 
-    if (application.website?.trim()) {
-      return { success: true };
+    const answers = this.validateAnswers(application.answers);
+    const { submissionId, conditionsVersion, applicant } = application;
+    const adoptableCatId = application.adoptableCatId?.toLowerCase() ?? null;
+    const data = { conditionsVersion, applicant: { ...applicant }, answers };
+    const id = submissionId.toLowerCase();
+    const repository = this.dataSource.getRepository(AdoptionApplication);
+    const existing = await repository.findOneBy({ id });
+
+    if (!existing) {
+      if (adoptableCatId) {
+        const cat = await this.dataSource.getRepository(AdoptableCat).findOneBy({ id: adoptableCatId });
+        if (!cat) this.catNotFound();
+        if (!cat.published || cat.status !== AdoptableCatStatus.AVAILABLE) {
+          throw new DomainError(
+            "ADOPTABLE_CAT_UNAVAILABLE",
+            "El michi seleccionado no está disponible para nuevas solicitudes.",
+          );
+        }
+      }
+      if (!this.config.enabled) {
+        this.log("adoption_application_delivery_failed", requestId, "email_disabled");
+        throw this.deliveryError();
+      }
+      try {
+        await repository.createQueryBuilder()
+          .insert()
+          .values({
+            id,
+            adoptableCatId,
+            applicationData: { ...data, acceptedAt: new Date().toISOString() },
+            emailDelivered: false,
+          })
+          .orIgnore()
+          .execute();
+      } catch {
+        this.log("adoption_application_delivery_failed", requestId, "storage_error");
+        throw this.deliveryError();
+      }
     }
 
-    let cat: AdoptableCat | null = null;
-    if (application.adoptableCatId) {
-      cat = await this.dataSource.getRepository(AdoptableCat).findOneBy({
-        id: application.adoptableCatId,
+    // Serialize notification attempts for the same submission and keep its original acceptance date.
+    await this.dataSource.transaction(async (manager) => {
+      const saved = await manager.findOneOrFail(AdoptionApplication, {
+        where: { id },
+        lock: { mode: "pessimistic_write" },
       });
-      if (!cat) this.catNotFound();
-      if (!cat.published || cat.status !== AdoptableCatStatus.AVAILABLE)
-        throw new DomainError(
-          "ADOPTABLE_CAT_UNAVAILABLE",
-          "El michi seleccionado no está disponible para nuevas solicitudes.",
-        );
-    }
+      const { acceptedAt, ...storedData } = saved.applicationData;
+      if (saved.adoptableCatId !== adoptableCatId || !isDeepStrictEqual(storedData, data)) {
+        throw new ConflictException("El identificador ya corresponde a otra solicitud.");
+      }
+      if (saved.emailDelivered) return;
+      if (!this.config.enabled) throw this.deliveryError();
 
-    if (!this.config.enabled) {
-      this.log(
-        "adoption_application_delivery_failed",
-        requestId,
-        "email_disabled",
-      );
-      throw this.deliveryError();
-    }
-
-    const { website: _website, ...applicationData } = application;
-    const saved = await this.dataSource
-      .getRepository(AdoptionApplication)
-      .save({
-        adoptableCatId: cat?.id ?? null,
-        applicationData,
-        emailDelivered: false,
-      });
-    const { html, text } = renderAdoptionEmail(application, cat?.name);
-    try {
-      await this.transport.sendMail({
-        from: `Gatarsis Adopciones <${this.config.user}>`,
-        to: this.config.mailTo,
-        replyTo: application.applicant.email,
-        subject: `Nueva solicitud de adopción — ${application.applicant.fullName}`,
-        html,
-        text,
-      });
-      await this.dataSource
-        .getRepository(AdoptionApplication)
-        .update({ id: saved.id }, { emailDelivered: true });
+      const cat = adoptableCatId ? await manager.findOneBy(AdoptableCat, { id: adoptableCatId }) : null;
+      const { html, text } = renderAdoptionEmail({
+        ...data,
+        acceptedAt: String(acceptedAt),
+      }, cat?.name);
+      try {
+        await this.transport.sendMail({
+          from: `Gatarsis Adopciones <${this.config.user}>`,
+          to: this.config.mailTo,
+          replyTo: applicant.email,
+          subject: `Nueva solicitud de adopción — ${applicant.fullName}`,
+          html,
+          text,
+        });
+      } catch {
+        this.log("adoption_application_delivery_failed", requestId, "smtp_error");
+        throw this.deliveryError();
+      }
+      await manager.update(AdoptionApplication, { id }, { emailDelivered: true });
       this.log("adoption_application_sent", requestId, "sent");
-      return { success: true };
-    } catch {
-      this.log("adoption_application_delivery_failed", requestId, "smtp_error");
-      throw this.deliveryError();
+    });
+    return { success: true };
+  }
+
+  private validateAnswers(input: AdoptionAnswers): AdoptionAnswers {
+    const answers: AdoptionAnswers = {};
+    const errors: string[] = [];
+    const allowed = new Set(ADOPTION_QUESTIONS.map(({ key }) => key));
+    if (Object.keys(input).some((key) => !allowed.has(key))) {
+      errors.push("Hay campos de adopción desconocidos.");
     }
+    for (const question of ADOPTION_QUESTIONS) {
+      if (question.when && !question.when(answers)) continue;
+      const value = Object.hasOwn(input, question.key) ? input[question.key] : undefined;
+      const normalized = typeof value === "string" ? value.trim() : value;
+      const error = answerError(question, normalized);
+      if (error) errors.push(`${question.label} ${error}`);
+      else if (normalized?.length) answers[question.key] = normalized;
+    }
+    if (errors.length) throw new BadRequestException(errors);
+    return answers;
   }
 
   private log(event: string, requestId: string, result: string): void {

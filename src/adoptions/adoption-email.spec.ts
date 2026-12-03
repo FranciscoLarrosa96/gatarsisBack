@@ -1,16 +1,12 @@
 import "reflect-metadata";
-import {
-  CreateAdoptionApplicationDto,
-  HomeSafetyStatus,
-  HousingType,
-} from "./adoption.dto";
+import { validApplication } from "../../test/adoption-application.fixture";
 import { escapeHtml, renderAdoptionEmail } from "./adoption-email";
 
 describe("adoption email", () => {
   it("escapes every applicant value in HTML and provides plain text", () => {
-    const application = validApplication();
+    const application = { ...validApplication(), acceptedAt: "2026-12-03T15:30:00.000Z" };
     application.applicant.fullName = '<img src=x onerror="alert(1)"> & Ana';
-    application.care.previousPetsDeathContext =
+    application.answers.adaptationResponse =
       "Línea uno\n<script>alert('x')</script>";
 
     const rendered = renderAdoptionEmail(application);
@@ -24,60 +20,25 @@ describe("adoption email", () => {
       "&lt;script&gt;alert(&#039;x&#039;)&lt;/script&gt;",
     );
     expect(rendered.text).toContain("CONTACTO");
-    expect(rendered.text).toContain("SALUD Y CUIDADOS");
+    expect(rendered.text).toContain("Salud y cuidados");
     expect(rendered.text).toContain("Línea uno");
   });
 
-  it("normalizes non-applicable conditional answers", () => {
-    const application = validApplication();
-    application.home.hasOtherPets = false;
-    application.home.hasRegularVet = undefined;
-    application.home.vaccinationsUpToDate = undefined;
-    application.home.petsNeutered = undefined;
-    application.home.housingType = HousingType.OWNED;
-    application.home.rentalAllowsPets = undefined;
+  it("includes the conditions and flags incompatibilities without adding inapplicable questions", () => {
+    const application = {
+      ...validApplication(),
+      acceptedAt: "2026-12-03T15:30:00.000Z",
+    };
+    application.answers.exteriorAccess = "free";
 
     const rendered = renderAdoptionEmail(application);
-    expect(rendered.text).toContain("Veterinario/a de cabecera: No aplica");
-    expect(rendered.text).toContain("El alquiler permite animales: No aplica");
+    expect(rendered.text).toContain("RESPUESTAS PARA REVISAR");
+    expect(rendered.text).toContain("Sí, tendrá acceso libre al exterior");
+    expect(rendered.text).toContain(application.acceptedAt);
+    expect(rendered.text).not.toContain("veterinario/a de cabecera");
   });
 
   it("escapes all HTML-sensitive characters", () => {
     expect(escapeHtml(`<&>"'`)).toBe("&lt;&amp;&gt;&quot;&#039;");
   });
 });
-
-function validApplication(): CreateAdoptionApplicationDto {
-  return {
-    applicant: {
-      fullName: "Ana Pérez",
-      email: "ana@example.com",
-      phone: "2494000000",
-    },
-    home: {
-      hasOtherPets: true,
-      hasRegularVet: true,
-      vaccinationsUpToDate: true,
-      petsNeutered: true,
-      householdAgrees: true,
-      housingType: HousingType.RENTED,
-      rentalAllowsPets: true,
-      trustedCaregiver: true,
-    },
-    adaptation: { willingToSupportAdaptation: true },
-    care: {
-      hasStableIncome: true,
-      canCoverVetEmergency: true,
-      previousPetsDeathContext: "No tuve mascotas anteriormente.",
-    },
-    safety: { homeSafetyStatus: HomeSafetyStatus.PROTECTED },
-    commitments: {
-      acceptsMandatoryNeutering: true,
-      commitsNeuteringProof: true,
-      acceptsFollowUp: true,
-      acceptsResponsibleReturnClause: true,
-      acceptsLongTermCommitment: true,
-    },
-    website: "",
-  };
-}

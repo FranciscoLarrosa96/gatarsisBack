@@ -7,7 +7,7 @@ import { DataSource, IsNull } from "typeorm";
 import { AdminRole, AdminUser } from "../src/admin/entities/admin-user.entity";
 import { AppModule } from "../src/app.module";
 import { ADOPTION_MAIL_TRANSPORT } from "../src/adoptions/adoption.config";
-import { HomeSafetyStatus, HousingType } from "../src/adoptions/adoption.dto";
+import { validApplication } from "./adoption-application.fixture";
 import { AdoptionMailTransport } from "../src/adoptions/adoption-mail.transport";
 import { AdoptionApplication } from "../src/adoptions/entities/adoption-application.entity";
 import {
@@ -271,35 +271,3 @@ describe("adoptable cats and applications (PostgreSQL)", () => {
     });
   });
 });
-
-function validApplication(adoptableCatId?: string) {
-  return {
-    ...(adoptableCatId ? { adoptableCatId } : {}),
-    applicant: {
-      fullName: "Ana Pérez",
-      email: "ana@example.com",
-      phone: "+54 249 4000000",
-    },
-    home: {
-      hasOtherPets: false,
-      householdAgrees: true,
-      housingType: HousingType.OWNED,
-      trustedCaregiver: true,
-    },
-    adaptation: { willingToSupportAdaptation: true },
-    care: {
-      hasStableIncome: true,
-      canCoverVetEmergency: true,
-      previousPetsDeathContext: "No tuve mascotas anteriormente.",
-    },
-    safety: { homeSafetyStatus: HomeSafetyStatus.PROTECTED },
-    commitments: {
-      acceptsMandatoryNeutering: true,
-      commitsNeuteringProof: true,
-      acceptsFollowUp: true,
-      acceptsResponsibleReturnClause: true,
-      acceptsLongTermCommitment: true,
-    },
-    website: "",
-  };
-}
