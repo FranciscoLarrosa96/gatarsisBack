@@ -45,3 +45,29 @@ Gatarsis autoriza resolver el vendedor mediante GET /users/me del cliente de cam
 ## DEC-012 · Despliegue del mural
 
 El dominio usa Vercel desde FranciscoLarrosa96/gatarsis main, confirmado por Gatarsis. Render ejecuta las migraciones al final del build. Reutilizar ese paso y crear el borrador con el seed idempotente de campaña. El panel requiere confirmación para publicar con la sesión ADMIN y la auditoría existente.
+
+## DEC-013 - Mural y dedicatorias
+
+Retirar el gato decorativo. Para la meta de 850 usar 36 filas simétricas con una única punta. Mantener el trazado dinámico para otras metas. Se eligió un máximo de 500 caracteres para la dedicatoria, sin cambiar el límite del nombre.
+
+## DEC-014 - Galería en espiral
+
+Reemplaza DEC-009. Adaptar InfiniteSpiral a Angular con las 13 imágenes de Cloudinary provistas para el mural. Sin correspondencia confirmada entre cada foto y una historia, enlazar al listado de casos. Sin cambios en la API.
+
+AC-22 ampliado. Intercalar las portadas del catálogo público con las fotos de campaña. Usar el enlace individual únicamente para las portadas.
+
+## DEC-015 - Navegación compartida
+
+Mantener los enlaces de comercio en Corazones y reutilizar la barra inferior móvil. Adaptar el espacio entre enlaces y los iconos al ancho disponible sin alterar rutas ni operaciones de compra.
+
+## DEC-016 - Latido del mural
+
+Redondear la silueta y aplicar un doble latido suave al conjunto. Reservar el acento pleno para los aportes confirmados. Conservar numeración, llenado desde la punta y celebración al completar la meta.
+
+## DEC-017 - Celebración de la meta
+
+Dibujar sobre el mural en una capa temporal sin interacción. Comparar el progreso conocido del servidor, sin inferir aportes del retorno de pago. Mantener el latido y el texto de meta cumplida.
+
+## DEC-018 - Celebración recurrente
+
+Sustituye el disparo único de DEC-017. Cada visita con la meta cumplida inicia la celebración al mostrar el mural. Al ocultarse, detener el dibujo y el temporizador. Al volver, iniciar un ciclo nuevo sin acumular repeticiones.

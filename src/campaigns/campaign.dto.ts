@@ -103,7 +103,7 @@ export class RecognitionDto {
   @OptionalValue() @IsBoolean() anonymous?: boolean;
   @IsOptional() @Trim() @IsString() @MaxLength(60) displayName?: string;
   @OptionalValue() @IsBoolean() publishName?: boolean;
-  @IsOptional() @Trim() @IsString() @MaxLength(180) message?: string;
+  @IsOptional() @Trim() @IsString() @MaxLength(500) message?: string;
   @OptionalValue() @IsBoolean() publishMessage?: boolean;
 }
 

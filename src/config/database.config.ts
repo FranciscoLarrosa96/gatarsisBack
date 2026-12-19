@@ -1,3 +1,4 @@
+import { CampaignDedicationLength1768003200000 } from "../database/migrations/1768003200000-CampaignDedicationLength";
 import { TypeOrmModuleOptions } from "@nestjs/typeorm";
 import { DataSourceOptions } from "typeorm";
 import { Inventory } from "../inventory/entities/inventory.entity";
@@ -150,6 +151,7 @@ const dataSourceOptions = (): DataSourceOptions => ({
     RaffleImageGallery1767571200000,
     SolidarityCampaigns1767830400000,
     CampaignSandboxPayments1767916800000,
+    CampaignDedicationLength1768003200000,
   ],
 });
 

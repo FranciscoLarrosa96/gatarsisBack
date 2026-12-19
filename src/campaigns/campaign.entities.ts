@@ -108,7 +108,7 @@ export class CampaignDonation {
   @Column({ name: "display_name", type: "varchar", nullable: true })
   displayName!: string | null;
   @Column({ name: "publish_name" }) publishName!: boolean;
-  @Column({ type: "varchar", nullable: true }) message!: string | null;
+  @Column({ type: "varchar", length: 500, nullable: true }) message!: string | null;
   @Column({ name: "publish_message" }) publishMessage!: boolean;
   @Column({ type: "varchar" }) moderation!: ModerationStatus;
   @CreateDateColumn({ name: "created_at", type: "timestamptz" })

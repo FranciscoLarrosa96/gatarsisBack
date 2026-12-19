@@ -65,4 +65,34 @@ Marcá una tarea únicamente después de verificar su entrega. Registrá resulta
 ## DEC-011
 
 - [x] Verificar AC-24 y AC-25 con frontend 14cbe67.
-- [ ] Obtener respaldo recuperable antes del push a main.
+- [x] Obtener respaldo recuperable antes del push a main. Restauración local verificada el 19/12/2026.
+
+## DEC-013 - Mural y dedicatorias
+
+- [x] Retirar el gato, verificar simetría y 850 posiciones únicas.
+- [x] Ampliar dedicatorias en formulario, API y persistencia. Probar los límites 500 y 501.
+- [ ] Aplicar la migración en producción tras verificar el respaldo y reanudar el despliegue.
+
+## DEC-014 - Espiral
+
+- [x] AC-22. Reemplazar el cilindro y verificar las 13 fotos, pausa y navegación circular.
+- [x] AC-22. Mostrar las fotos en sus colores originales.
+- [x] AC-22. Intercalar todas las portadas públicas y verificar sus enlaces.
+
+## DEC-015 - Navegación
+
+- [x] AC-12. Verificar destinos compartidos y ajuste de la navegación móvil y de escritorio al abrir Corazones.
+
+## DEC-016 - Latido del mural
+
+- [x] Redondear el mosaico y verificar simetría, latido y movimiento reducido.
+
+- [x] Suavizar la apertura y el cierre del formulario de aporte y probar Escape, fondo y movimiento reducido.
+
+- [x] Revisar el mural ocupado, dedicatorias y anonimato en simulación local y corregir el ancla del bloque.
+
+- [x] DEC-017. Verificar la explosión al llegar a la meta y la alternativa con movimiento reducido.
+
+- [x] DEC-018. Repetir la celebración cada 10 segundos con la meta cumplida y pausar fuera de pantalla.
+
+- [x] Destacar el agradecimiento de meta cumplida y conservar el aviso de excedentes.

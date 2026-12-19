@@ -149,6 +149,9 @@ describe("solidarity campaigns (PostgreSQL)", () => {
       .send({ unitAmountInCents: 5 })
       .expect(409);
     await post(`${c.admin}/donations/manual`).send(manualBody(0)).expect(400);
+    await post(c.admin + "/donations/manual")
+      .send({ ...manualBody(unit), recognition: { publishMessage: true, message: "a".repeat(501) } })
+      .expect(400);
     const donated = await post(`${c.admin}/donations/manual`)
       .send({
         ...manualBody(unit),
@@ -157,7 +160,7 @@ describe("solidarity campaigns (PostgreSQL)", () => {
           displayName: "Private",
           publishName: true,
           publishMessage: true,
-          message: "Hola",
+          message: "á".repeat(500),
         },
       })
       .expect(201);
@@ -169,7 +172,7 @@ describe("solidarity campaigns (PostgreSQL)", () => {
       .expect(201);
     expect((await heart()).body.dedication).toEqual({
       displayName: null,
-      message: "Hola",
+      message: "á".repeat(500),
     });
     await post(`${c.admin}/donations/${donated.body.id}/moderation`)
       .send({ status: "HIDDEN" })

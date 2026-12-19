@@ -96,3 +96,47 @@ AC-22 implementado en CampaignCasesComponent con los nueve casos del catálogo y
 ## DEC-011 y DEC-012 · 2026-12-19 UTC
 
 Rama release/corazones-sdd. Frontend [14cbe67](https://github.com/FranciscoLarrosa96/gatarsis/commit/14cbe67) desde 528f6d1. Render sirve 0d15bb7, deploy dep-dc8ea04ipgvc73bta490. Se verificaron 17 migraciones instaladas sin tabla campaigns. Nueve claves de campaña preparadas sin deploy. El ID es opcional en modo compartido. Ver testing.md. Gatarsis informa que no dispone de respaldo. Antes de aplicar migraciones, generar y verificar el respaldo. Orden de entrega en release.md. Pendientes verificación física, publicación y primera conciliación.
+
+## DEC-013 - Mural y dedicatorias
+
+Cambios locales. Frontend de desarrollo con 20 pruebas aprobadas. Build de entrega del frontend y 8 pruebas de integración de campañas aprobadas en PostgreSQL local con pagos deshabilitados. En Chromium local se verificó la silueta y el contador en 500 al pegar 501 caracteres. Sin despliegue. Aplicar CampaignDedicationLength1768003200000 antes de habilitar el nuevo límite. Para revertir, volver al formulario anterior y conservar la columna ampliada si hay mensajes mayores a 180. La migración inversa se bloquea en ese caso para evitar pérdida de datos.
+
+## DEC-014 - Espiral
+
+Frontend local y copia de entrega actualizados. 20 pruebas de campañas aprobadas y compilación prod:campaign correcta. Chromium local a 390 y 1440 px confirmó las 13 imágenes, movimiento y pausa al pasar el mouse. Con movimiento reducido, las flechas recorrieron los índices 0, 12 y 0. Sin publicación. Próximo paso pendiente de revisión visual de Gatarsis.
+
+AC-22 actualizado a color. En Chromium local se verificaron 13 imágenes cargadas sin filtro de escala de grises. Se conserva la animación.
+
+AC-22. Se incorporaron las 9 portadas de RescueCasesService. Chromium local verificó la carga de 22 imágenes y sus enlaces durante una vuelta completa con teclado. Pasaron 20 pruebas de campañas. Pendiente revisión visual antes del despliegue.
+
+## DEC-015 - Navegación
+
+Chromium local en 13 anchos de 320 a 1584 px en Inicio y Corazones. Se conservaron los ocho destinos sin desborde en escritorio y los siete inferiores más Corazones arriba en móvil. Se verificó la barra en simulación y retorno a 390 px. Sin corazones seleccionables en la simulación vacía, queda por revisar el detalle con datos. 21 pruebas de campañas aprobadas y build prod:campaign correcto. Sin despliegue.
+
+## DEC-016 - Latido del mural
+
+Se conservan 850 posiciones únicas y simétricas. Latido doble de 4 s y halo sin alterar el avance. Verificación en Chromium local con 0 aportes, escritorio oscuro y móvil claro con movimiento reducido. 21 pruebas de campaña y compilación prod:campaign correctas. Pendiente revisión con aportes antes del despliegue.
+
+## Transición del formulario de aporte
+
+El diálogo nativo entra en 440 ms y sale en 280 ms con fondo gradual. Escape permite cancelar cuando el formulario está inactivo. Chromium local verificó desplazamiento lateral a 1440 px, vertical a 390 px y apertura y cierre inmediatos con movimiento reducido a 375 px. Se probaron Escape, fondo y botón de cierre en simulación. 21 pruebas de campaña y compilación prod:campaign correctas. Sin envío de aportes ni publicación.
+
+## Mural con datos de prueba
+
+Solo en desarrollo, /corazones-simulacion inicia con 237 posiciones ficticias y el formulario cerrado. En Chromium se recorrieron los números 226 a 229 y 237. A 390 px el detalle largo queda sobre la barra móvil. A 1440 px el título del bloque queda a 88 px del borde tras abrir un enlace directo o elegir otro corazón. Ajuste del ancla también en la copia local de entrega. Sin operaciones de pago ni publicación.
+
+## DEC-017 - Celebración de la meta
+
+En Chromium local se registró el paso de 849 a 850, el dibujo de partículas, su limpieza y el latido posterior. A 390 px se verificó el ancho de página y el 100 % con y sin movimiento reducido. Compilación prod:campaign y 21 pruebas de campaña correctas. Repetir con recarga en /corazones-simulacion. Pendiente revisión visual, sin publicar.
+
+## DEC-018 - Celebración recurrente
+
+En Chromium local se midieron 10,011 segundos entre inicios. Tras desplazar el mural fuera de pantalla por 10,4 segundos no hubo otra explosión y se pausó el latido. Al regresar comenzó un nuevo ciclo. También se simuló el cambio de visibilidad de pestaña y se activó movimiento reducido. 21 pruebas y compilación prod:campaign correctas. Sin publicación.
+
+## Agradecimiento al completar el mural
+
+Mensaje destacado con entrada breve y alternativa sin animación. Verificado con Chromium a 1440 y 360 px en temas oscuro y claro respectivamente. Prueba de excedentes actualizada. Pasaron 21 pruebas y la compilación prod:campaign. Pendiente revisión visual sin publicación.
+
+## Respaldo previo al despliegue · 19/12/2026
+
+Exportación de Render 09:56 UTC en formato directory, SHA-256 30E75247DC4CDC55B9832CF8F7F8D5580F1F53B89B26F221FEDA2709097CC4EB. Restauración de esquema y datos en PostgreSQL 17 local temporal con pg_restore --single-transaction --exit-on-error --no-owner --no-privileges. Se verificaron 21 tablas públicas, 17 migraciones registradas y ausencia de campaigns. Se eliminó únicamente la copia temporal. No se ensayaron roles ni permisos. No se modificó producción. Pendiente autorización para desplegar, revisar cambios remotos y confirmar borrador antes de activar cobros.
