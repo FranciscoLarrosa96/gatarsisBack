@@ -1,0 +1,24 @@
+# Diagnóstico de arquitectura
+
+Inspección local del frontend en `eb80993` y backend en `0d15bb7`. El frontend ya tenía cambios de adopciones y tienda y la rama indicaba cuatro commits de atraso respecto a su referencia remota local. La revisión describe estos checkouts. La infraestructura desplegada queda por verificar antes de conectar pagos o publicar.
+
+| Área | Verificado | Implicación |
+| --- | --- | --- |
+| Frontend | Angular 22.1.1, CLI/build 22.1.3, TS 6.0.3, Tailwind 4.3.3, Vitest 4.1.10 y Playwright 1.62.1 instalados. Node 24.15.0. Rutas standalone con carga diferida y CSR. El script `prod` crea fallback 404 para GitHub Pages. | Dominio lazy propio en `src/app/solidarity-campaigns/`. Las tarjetas sociales requerirán HTML visible por rastreadores en la URL final. |
+| Identidad pública | `src/styles.css` define temas claros y oscuros. `src/index.html` carga Bricolage Grotesque y Manrope. Hay cabecera, pie, íconos, servicios de compartir y portapapeles. `DESIGN.md` limita el sistema «Ficha» al panel. | Compartir identidad pública y reservar las convenciones de «Ficha» para el admin. |
+| Casos y medios | `src/app/data/cases/` describe casos publicados y fotos alojadas localmente o en Cloudinary. Adopciones y catálogo modelan URLs, alt y posición según su dominio. | Reusar una foto de un caso en la revisión local. Validar disponibilidad y autorización editorial antes del lanzamiento. Configurar imagen, alt y encuadre de campaña. |
+| Donaciones actuales | `donation.config.ts` y la home publican vías externas de ayuda y datos de deuda institucional. Tienda y rifa tienen checkout y pantallas de estado propios. | Mantener operativos esos flujos. Los datos históricos y los enlaces actuales quedan fuera del cómputo de campaña hasta una acreditación propia o registro manual. |
+| Backend | NestJS 11.2.1, TS 5.9.3, TypeORM 0.3.28, pg 8.23.0, Jest 30.4.2, SDK `mercadopago` 3.4.0. Compose define PostgreSQL 17.4 local. `src/config/database.config.ts` registra entidades y migraciones explícitas, con sincronización deshabilitada. | Módulo Nest separado y migraciones aditivas registradas para aplicación y CLI. Usar tests PostgreSQL para locks y restricciones. |
+| API | `src/main.ts` configura `/api/v1`, Helmet, CORS por configuración y DTOs con `ValidationPipe`. `src/common/domain-error.ts` usa `{code,message,details?}`. | Mantener convenciones y DTOs públicos explícitos. Revisar límites de abuso por ruta y configuración del proxy en staging. |
+| Pagos | `src/payments/` tiene Checkout Pro, preferencias, gateway, webhook con firma, inbox persistente, deduplicación, reconciliación periódica y normalización monetaria. `Payment` y `PaymentPreference` usan `orderId`; el procesamiento aplica reglas de stock o números de rifa. `admin-refunds.service.ts` también opera sobre órdenes. | Reusar gateway, autenticación del webhook y patrones de recuperación. Separar el destino donación de los efectos de tienda/rifa. Diseñar una frontera aditiva antes de tocar entidades y routing. |
+| Administración | Angular en `src/app/admin/` con guard, interceptor, rutas y componentes de panel. Nest en `src/admin/` con guard JWT, sesión persistente y auditoría. Rifa y tienda tienen registros manuales; rifa contiene exportaciones. | Integrar navegación, sesión, componentes y auditoría existentes. El modelo observado usa ADMIN; definir autorización de acciones de campaña en backend. |
+| Pruebas | Angular tiene specs colocadas junto a los módulos; Nest tiene Jest unitario y E2E con PostgreSQL, incluyendo firma, reconciliación, devoluciones y pagos de rifa. | Agregar cobertura específica del módulo y regresiones por cada frontera de pagos compartida. |
+| Configuración | Angular tiene configuraciones production/development y archivo de redirecciones. Backend tiene `.env.example`, Compose y documentación del servicio Render. Se inspeccionó configuración versionada. | Evitar apuntar pruebas a servicios productivos. Confirmar el host, ambiente, URLs de retorno, CORS y paso de migraciones en staging. |
+
+## Riesgos para la implementación
+
+- Aislar el destino de los pagos de campaña evita efectos sobre stock y números de rifa. La recepción tardía y los reintentos requieren una ruta de revisión durable.
+- El mural y el total en dinero representan magnitudes distintas cuando hay remanentes, ajustes o devoluciones parciales.
+- Los tokens de consulta individual requieren manejo cuidadoso en retornos móviles, URLs y logs.
+- Las imágenes ya publicadas y los textos del prototipo requieren aprobación para la campaña final. Las cifras de deuda de casos históricos tienen otro alcance.
+- El mecanismo de difusión social de la SPA se valida en la fase de lanzamiento. Meta tags dinámicos sirven para el documento cargado. Los rastreadores deben recibir los metadatos por medio de la estrategia de HTML elegida.

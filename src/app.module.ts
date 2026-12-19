@@ -11,6 +11,7 @@ import { PaymentsModule } from "./payments/payments.module";
 import { AdminModule } from "./admin/admin.module";
 import { RafflesModule } from "./raffles/raffles.module";
 import { AdoptionsModule } from "./adoptions/adoptions.module";
+import { CampaignsModule } from "./campaigns/campaigns.module";
 @Module({
   imports: [
     TypeOrmModule.forRootAsync({ useFactory: databaseConfig }),
@@ -23,6 +24,7 @@ import { AdoptionsModule } from "./adoptions/adoptions.module";
     AdminModule,
     RafflesModule,
     AdoptionsModule,
+    CampaignsModule,
     HealthModule,
   ],
 })

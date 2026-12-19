@@ -37,6 +37,9 @@ import { ManualRaffleSales1767484800000 } from "../database/migrations/176748480
 import { RaffleImageGallery1767571200000 } from "../database/migrations/1767571200000-RaffleImageGallery";
 import { AdoptableCat } from "../adoptions/entities/adoptable-cat.entity";
 import { AdoptionApplication } from "../adoptions/entities/adoption-application.entity";
+import { Campaign, CampaignDonation, CampaignFinancialEntry, CampaignHeart } from "../campaigns/campaign.entities";
+import { CampaignSandboxPayments1767916800000 } from "../database/migrations/1767916800000-CampaignSandboxPayments";
+import { SolidarityCampaigns1767830400000 } from "../database/migrations/1767830400000-SolidarityCampaigns";
 
 const numberFromEnv = (name: string, fallback: number): number => {
   const value = Number(process.env[name] ?? fallback);
@@ -121,6 +124,10 @@ const dataSourceOptions = (): DataSourceOptions => ({
     RaffleNumber,
     AdoptableCat,
     AdoptionApplication,
+    Campaign,
+    CampaignDonation,
+    CampaignFinancialEntry,
+    CampaignHeart,
   ],
   synchronize: false,
   migrations: [
@@ -141,6 +148,8 @@ const dataSourceOptions = (): DataSourceOptions => ({
     AdoptableCats1767398400000,
     ManualRaffleSales1767484800000,
     RaffleImageGallery1767571200000,
+    SolidarityCampaigns1767830400000,
+    CampaignSandboxPayments1767916800000,
   ],
 });
 

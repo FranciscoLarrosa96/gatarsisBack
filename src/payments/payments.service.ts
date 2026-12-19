@@ -8,6 +8,7 @@ import { Order, OrderKind, OrderStatus } from "../orders/entities/order.entity";
 import { OrderItem } from "../orders/entities/order-item.entity";
 import { RaffleNumber } from "../raffles/entities/raffle-number.entity";
 import { RafflePurchase } from "../raffles/entities/raffle-purchase.entity";
+import { isCampaignReference } from "./campaign-provider.rules";
 import {
   RaffleLifecycleService,
   RafflePreferenceContext,
@@ -729,8 +730,9 @@ export class PaymentsService {
     const now = new Date();
     const events = await this.dataSource.getRepository(WebhookEvent).find({
       where: [
-        { status: WebhookEventStatus.PENDING },
+        { provider: "mercado_pago", status: WebhookEventStatus.PENDING },
         {
+          provider: "mercado_pago",
           status: WebhookEventStatus.RETRY,
           nextAttemptAt: LessThanOrEqual(now),
         },
@@ -743,7 +745,7 @@ export class PaymentsService {
   async processWebhookEvent(id: string) {
     const event = await this.dataSource
       .getRepository(WebhookEvent)
-      .findOneBy({ id });
+      .findOneBy({ id, provider: "mercado_pago" });
     if (!event || event.status === WebhookEventStatus.PROCESSED) {
       this.trace("webhook_event_skipped", {
         webhookEventId: id,
@@ -809,6 +811,7 @@ export class PaymentsService {
 
   async recordAndApply(remote: MercadoPagoPayment) {
     const orderId = remote.external_reference;
+    if (isCampaignReference(orderId)) return;
     if (!orderId) {
       this.trace("payment_ignored_missing_order_reference", {
         providerPaymentId: remote.id,

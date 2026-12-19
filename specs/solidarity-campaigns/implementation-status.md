@@ -1,0 +1,98 @@
+# Estado de implementación
+
+| Fase | Estado |
+| --- | --- |
+| 0 · Discovery y SDD | Completa. |
+| 1 · Prototipo UX | Implementado y verificado en desarrollo. Pendientes revisión visual de Gatarsis, QA en dispositivos reales y navegadores integrados. |
+| 2 · Backend y persistencia | Implementada con DEC-001 a DEC-005. Verificada en PostgreSQL local aislado y con evidencia de pagos simulada. |
+| 3 · Integración de pagos | Implementada y verificada mediante pruebas automatizadas y simulaciones en PostgreSQL aislado. Validación directa con Mercado Pago pendiente y diferida por Gatarsis. |
+| 4 · Integración frontend | Implementada para revisión local con API real y pagos deshabilitados. Selectores y retorno cubiertos con dobles de HTTP. Pendientes revisión visual de Gatarsis y QA en dispositivos reales. |
+| 5 · Administración | Implementada y verificada en entorno local aislado para la campaña inicial. |
+| 6 · QA y hardening | Verificación automatizada y ensayo local de la build de producción. Pendientes validación directa del proveedor y QA físico. |
+| 7 · Preparación de lanzamiento | Artefactos, configuración, seed y guía de activación preparados. Despliegue y activación productiva pendientes de autorización. |
+
+## DEC-008 · MP compartido · 2026-12-18
+
+AC-21 implementado localmente. La opción CAMPAIGN_MP_SHARED se activa solo en live. Lee los dos secretos de comercio y exige vendedor, URLs e interruptores de campaña. Se descartan referencias de otros productos al consultar el recurso remoto. Sin cambios de esta entrega en los servicios de tienda, rifas o su webhook. El frontend añade npm run deploy:campaign y conserva deploy. Ver [registro de entrega y reversión](release.md#registro-de-entrega-y-reversión-dec-008).
+
+Verificación local con MP simulado y PostgreSQL aislado en [testing.md](testing.md). Pendientes versionar los dos árboles completos de campaña, verificar directamente la compra de corazones y su notificación con el proveedor, QA físico, respaldo y activación autorizada. No se modificó producción. No marcar VALIDATED solo con evidencia simulada.
+
+## Muro vivo y corazones solo directos · 2026-12-18
+
+- Backend: `campaign-heart-assignment.ts` asigna solo directos (DEC-006). El progreso público dejó `collectiveHearts` y `collectivePartial`; el historial administrativo dejó `shares` y expone `donationId`. `CampaignHeartShare` salió de las entidades; la tabla queda sin uso en la migración inicial.
+- Frontend: `campaign-page` implementa el muro vivo con `HeartMosaicComponent` (canvas) y `CampaignArtComponent` (gato, destellos, estetoscopio, huellitas y corazón que late). `campaign-donation` es un panel lateral o una hoja inferior con vista previa de corazones. `campaign-return` celebra con el corazón que late. El admin dejó los contadores y etiquetas de colectivos.
+- Verificado: backend 56 de 56 unitarias y build; E2E de campañas 21 de 21 aisladas; frontend 288 pruebas previas más 3 nuevas de la ficha; build `production,campaign-release`; capturas Chromium 390 y 1440 px en claro y oscuro con API simulada en escenarios 0, 237, 850 y 875.
+- Antecedente previo a DEC-008: en la suite E2E completa, `campaign-sandbox-payments` da 8 fallas que no aparecen al correrla sola; no se pudo comparar con una línea base porque esos archivos no están versionados. Revisión visual de Gatarsis y QA físico. El seed usa `/images/cases/tiky/cover.avif` (foto con luz roja); se recomienda `04.avif`.
+
+## Fase 2 entregada
+
+- Módulo NestJS `src/campaigns/` registrado en `src/app.module.ts`. Entidades del dominio y migración registradas en `src/config/database.config.ts`.
+- Migración `1767830400000-SolidarityCampaigns.ts`: campañas, aportes, diario financiero append-only, corazones, tramos colectivos e historial de transiciones. Se verificaron aplicación, reversión y reaplicación sobre una base de prueba vacía. Con historial financiero, PostgreSQL rechaza revertir la migración y conserva las filas.
+- Estados y admisión, acreditación y ajustes verificados, idempotencia por operación, asignación bajo lock de campaña, números históricos, posición visual independiente, parcial colectivo, objetivos público y neto, y conciliación administrativa documentada.
+- [API de Fase 2](api-contract.md): configuración y progreso público, mural e historial, intención y estado privado, y administración de campaña, aportes manuales, ajustes, moderación, historial y conciliación.
+- El frontend mantiene el prototipo de desarrollo. Su índice enlaza a este conjunto de documentos.
+
+## Evidencia
+
+- Compilación TypeScript del backend a un directorio temporal y `git diff --check` satisfactorios.
+- 51 pruebas unitarias del backend aprobadas, incluidas cuatro del módulo. 7 pruebas E2E de campañas aprobadas, incluida concurrencia, replay, cierre y vencimiento locales, restauración, protección del diario y rollback inducido de una asignación.
+- DEC-004 verificada en HTTP y PostgreSQL: 800 → 797 → 800, con números 801 a 803, tres URLs históricas revertidas y cero corazones adicionales.
+- Regresión E2E completa por lotes en PostgreSQL aislado: 342 pruebas aprobadas de 347, en 26 suites. Las cinco fallas de pagos y rifas se reprodujeron en una copia limpia del commit base (46 aprobadas de 51 en las dos suites). Esas pruebas esperan que el webhook aplique el pago antes de responder, mientras que el código existente encola y procesa después mediante el worker.
+- Evidencia frontend previa: 282 pruebas en 37 archivos, pruebas Chromium de siete anchos y aislamiento de los fixtures en producción.
+
+## Fase 3 · Implementación y evidencia automatizada
+
+- [Contrato](api-contract.md) y [diagrama](payment-flow.md) actualizados con intención, preferencia, webhook, worker, conciliación y estado privado. El precio unitario se toma del snapshot del backend. Un cobro discrepante se registra para revisión sin modificar el saldo ni los corazones.
+- `src/payments/campaign-*.ts` incorpora Checkout Pro, búsqueda recuperable por referencia, consumidor aislado del inbox, validación de vendedor y entorno, proyección de estados, devoluciones, contracargos y observaciones de comisiones. Usa el módulo de pagos vigente y los recursos del SDK `mercadopago@3.4.0`. El consumidor legacy conserva su proveedor de cola.
+- `1767916800000-CampaignSandboxPayments.ts` crea el vínculo intención/preferencia y la observación por pago de proveedor, con índice del inbox. Se aplicó, revirtió y reaplicó sobre PostgreSQL de pruebas vacío. En la base con historial, la reversión se bloqueó y conservó los 15 pagos observados.
+- 53 pruebas unitarias aprobadas. 354 de 359 pruebas E2E aprobadas, incluidas las 12 nuevas de Fase 3 y las siete de Fase 2. Las cinco fallas restantes coinciden con la línea base de webhooks de tienda y rifas. Compilación TypeScript y chequeo de whitespace satisfactorios.
+- Los fixtures verifican preferencia única y recuperación tras respuesta ambigua, manipulación de importes, aprobación, pago pendiente/rechazado/cancelado, firma real del SDK con secreto de prueba local, concurrencia, deduplicación y snapshots tardíos. Verifican también acreditación sin webhook, después del vencimiento, con campaña cerrada y después de la meta, segundo cobro, referencia ambigua, vendedor/entorno/moneda/importe inesperados, devoluciones, contracargos, solapamientos, rollback inducido y conciliación separada de comisiones y liquidaciones.
+- Gatarsis difirió la configuración del vendedor y comprador de prueba. El checkout, las notificaciones, la recuperación, las devoluciones, los contracargos, las comisiones y las liquidaciones de campañas siguen sin evidencia directa de Mercado Pago. La integración operativa de tienda y rifas es independiente de esa validación.
+- Se repitieron las pruebas unitarias con Mercado Pago desactivado (53 de 53) y la comprobación de tipos del backend. El [recorrido de sandbox](testing.md#recorrido-y-evidencia-de-cierre) queda disponible cuando se retome la validación directa.
+
+## Fase 4 · Frontend conectado
+
+- Angular consulta configuración, progreso, mural paginado, detalle histórico y actividad desde Nest a través del proxy de desarrollo. La API agrega estado de publicación y límite online efectivo al DTO público. El progreso toma el bruto vigente y el mural usa posiciones devueltas por separado de los números históricos. Progreso y actividad se actualizan cada minuto mientras la pestaña está visible.
+- `/corazones?corazon=798` ejemplifica el formato de enlace histórico. El escenario local `/corazones-historico?corazon=798` conserva el corazón retirado y muestra 800 corazones vigentes, cero adicionales y números 801–803 en el mural. El caso intermedio de 797 se verifica también en la suite E2E del backend.
+- Las rutas de campaña, su acceso desde home y la semilla de revisión quedan fuera del frontend de producción. La vista local y su retorno usan `noindex, nofollow`. Los metadatos de la página integrada son de cliente; la validación de tarjetas por rastreadores corresponde al lanzamiento.
+- Checkout deshabilitado en la configuración Angular de desarrollo y en Nest durante la revisión. El endpoint responde `503 CAMPAIGN_SANDBOX_DISABLED`. La selección de cantidad, los reintentos idempotentes y el estado de pago se ejercitan con dobles de HTTP. El token de retorno queda en la sesión de pestaña y se envía por bearer. El cliente muestra el agradecimiento solo ante una respuesta confirmada.
+- [Instrucciones de revisión local](plan.md#levantar-la-revisión-local) y [evidencia de Fase 4](testing.md#evidencia-de-fase-4). La autorización para publicar y la validación directa contra Mercado Pago siguen pendientes. La especificación administrativa y su contrato quedan disponibles para Fase 5.
+
+## Revisión del lanzamiento inicial
+
+- `npm run db:seed:campaign -- --publish-local` inicializa `corazones` en PostgreSQL local aislado, con ARS 1.000 por corazón, meta de 800 y objetivo neto de ARS 800.000. El seed no incorpora aportes y permite publicar en desarrollo solo desde borrador. En la base vacía, tres ejecuciones conservaron una sola campaña y cero movimientos. En la base QA con aportes previos, las huellas de campaña, donaciones, diario y corazones permanecieron idénticas tras ejecutarlo.
+- El error de `/corazones` se originaba en Angular en el puerto 4200, iniciado antes de cargar el proxy. `GET /api/v1/campaigns/corazones` devolvía HTTP 200 con HTML del frontend. Nest devolvía JSON, con la campaña pública y persistida. Tras reiniciar Angular con el proxy configurado y apuntar a `gatarsis_launch_test`, las lecturas salen de la API local y muestran la campaña inicial sin aportes de prueba.
+- Fase 5 queda limitada a la operación de la campaña inicial. La interfaz de creación, personalización y gestión de múltiples campañas queda pospuesta. Se conservan el modelo, los contratos administrativos y las reglas financieras del backend.
+
+## Meta pública definitiva
+
+- El seed y la ficha local usan «850 corazones, un deseo.», con meta de ARS 850.000 en aportes confirmados vigentes. Se mantiene ARS 1.000 por corazón y la meta interna independiente de ARS 800.000 netos.
+- El seed aplica el cambio a la configuración original de `corazones` y preserva la identidad, el estado de publicación, las donaciones, el diario y la numeración histórica. El mural usa la nueva posición de corte. La evidencia anterior con 800 corazones se conserva como registro histórico.
+
+## Fase 5 · Panel operativo
+
+- `/admin/campana` está disponible en la configuración Angular `campaign-local`. Reutiliza autenticación, shell y rol `ADMIN`, y resuelve `corazones` por slug.
+- El panel muestra el progreso y la liquidación por separado. Permite operar aportes externos, filtros, moderación, retiro del nombre, diario e historial de corazones, ajustes confirmados y evidencia de conciliación. Pausa, reanudación y cierre pasan por los endpoints existentes y dejan auditoría. La meta visible es 850 corazones y ARS 850.000. El objetivo neto interno es independiente.
+- En Chromium, el recorrido partió de una base vacía e incorporó cinco aportes manuales por ARS 8.800. El mural mostró ocho corazones vigentes, uno colectivo y ARS 800 de remanente. Se comprobó la publicación de una dedicatoria autorizada, el retiro independiente del nombre, el registro de evidencia, el historial y el ciclo pausa/reanudación. El checkout respondió 503 sin llamadas al proveedor.
+- El diario incluye incidencias atribuibles y registradas como `REVIEW`. La consulta del inbox técnico de Mercado Pago depende del entorno de pruebas del proveedor y sigue diferida. La administración de esta fase no inicia operaciones externas. La revisión visual de Gatarsis y las pruebas en dispositivos físicos siguen pendientes.
+- [Arranque seguro y preparación de Fase 6](plan.md#revisión-de-fase-5). La siguiente fase permanece pendiente.
+
+## Preparación y riesgos pendientes
+
+- Fases 6–7: la build optativa incluye las rutas de campaña y administración. El backend controla por separado la visibilidad, el receptor de Mercado Pago y la admisión real. Se ensayaron migraciones, reversión protegida, seed idempotente, publicación en entorno aislado, CORS, el bloqueo de checkout y la navegación de rutas directas. Ver el [procedimiento de lanzamiento](release.md).
+- Se corrigieron las cinco pruebas legacy para verificar recepción en inbox y procesamiento asíncrono por separado. Las pruebas confirman que el consumidor legado no toma filas del inbox productivo de campañas y que las referencias de campañas no llegan a la aplicación de pedidos de tienda o rifa.
+
+- Aclaración de negocio previa a Fase 3 registrada en DEC-002 y DEC-003, con criterios AC-02, AC-14 y AC-16. El dominio de Fase 2 ya valida cantidades enteras, calcula el importe esperado y registra discrepancias en revisión. La verificación del checkout y de la conciliación contra Mercado Pago corresponde a Fase 3.
+
+- Fase 3: confirmar identidad, recuperabilidad y campos reales de órdenes comerciales, pagos, devoluciones y contracargos contra el servicio de pruebas. Los casos con pérdidas posiblemente superpuestas quedan en revisión. Las comisiones informadas nunca se consideran fondos liquidados sin evidencia del reporte. Comprobar la preparación de reportes y los límites de los datos disponibles en testing.
+- La estrategia por fila mantiene el historial de cada número. Medir latencia y volumen en staging antes de habilitar campañas de tamaño considerablemente mayor o con unidades muy pequeñas.
+- Pendientes frontend: completar la revisión visual, evaluar el flujo en dispositivos físicos y probar navegadores integrados de Instagram y WhatsApp.
+- La próxima intervención parte de [tareas](tasks.md), [decisiones](decisions.md) y [flujo](payment-flow.md).
+
+## DEC-009 · Galería de casos
+
+AC-22 implementado en CampaignCasesComponent con los nueve casos del catálogo y enlaces a /casos/:slug. Se compactó el selector de bloques en escritorio. Sin cambios de API ni de pagos. Angular 292/292 y build prod:campaign. Tras aislar la clase CSS del anillo se repitieron build y pruebas de campaña (19/19). En Chromium se verificaron las nueve fotos, arrastre, controles, teclado, rotación y movimiento reducido a 390 y 1440 px con datos de campaña simulados. Pendiente QA en dispositivos físicos.
+
+## DEC-011 y DEC-012 · 2026-12-19 UTC
+
+Rama release/corazones-sdd. Frontend [14cbe67](https://github.com/FranciscoLarrosa96/gatarsis/commit/14cbe67) desde 528f6d1. Render sirve 0d15bb7, deploy dep-dc8ea04ipgvc73bta490. Se verificaron 17 migraciones instaladas sin tabla campaigns. Nueve claves de campaña preparadas sin deploy. El ID es opcional en modo compartido. Ver testing.md. Gatarsis informa que no dispone de respaldo. Antes de aplicar migraciones, generar y verificar el respaldo. Orden de entrega en release.md. Pendientes verificación física, publicación y primera conciliación.

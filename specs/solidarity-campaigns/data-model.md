@@ -1,0 +1,25 @@
+# Modelo de datos
+
+PostgreSQL y TypeORM. Moneda inicial ARS, enteros en unidades menores. Configurar objetivo público en corazones y precio unitario; su producto expresa el objetivo económico público. La meta neta interna se guarda por separado. Los importes individuales se acotan al entero positivo de PostgreSQL. Las sumas se calculan con rango seguro de JavaScript y acumulación SQL amplia.
+
+| Entidad | Alcance |
+| --- | --- |
+| `Campaign` | Slug, título, descripción, historia, destino y destino de excedentes, objetivos, unitario, tamaño de bloque, fechas, número siguiente y estados `DRAFT/ACTIVE/PAUSED/CLOSED`. La historia y el destino son públicos. Precio, moneda y metas se fijan al publicar para preservar el significado histórico. |
+| `CampaignDonation` | Origen online/manual, referencia externa opcional de aportes manuales, clave de admisión y huella, snapshot del precio, importe esperado/original, saldo vigente, admisión, vencimiento local, fecha de crédito y preferencias explícitas de publicación. Guarda hash del token de reconsulta en los intentos online. |
+| `CampaignFinancialEntry` | Diario append-only de crédito, devolución, contracargo, restitución, cobro en revisión y observación de conciliación. Clave idempotente y huella, identidad económica externa cuando aplica, vínculo al aporte y a la operación original, importe exacto, fuente, actor, motivo y fecha efectiva. Una observación reemplaza la vista vigente de conciliación de un movimiento por revisión incremental. Su historial se conserva. |
+| `CampaignHeart` | Número histórico inmutable dentro de la campaña, siempre de origen directo (DEC-006). Estado vigente, enlaces al asiento de creación y de retiro. Un directo mantiene su aporte original. Los números retirados nunca se reasignan. |
+| `campaign_heart_shares` | Tabla de la migración inicial sin uso desde DEC-006. Se conserva para mantener migraciones aditivas; la aplicación ya no la lee ni la escribe. |
+| `campaign_heart_changes` | Tabla de transiciones capturada dentro de la transacción con trigger de PostgreSQL. Registra el número, asiento y nuevo estado de cada retiro o reactivación. La emisión se deriva del vínculo al asiento de creación. |
+| `campaign_checkouts` | Una fila por intención online del sandbox. Referencia externa exclusiva, vendedor, preferencia única, estado/URL, lease, cursor y vencimiento de reconciliación. |
+| `campaign_provider_payments` | Una observación vigente por vendedor e ID de pago. Incluye referencia, orden comercial, intención vinculada cuando se conoce, versión observada, monto, moneda, motivo de revisión y asiento del diario. |
+| `webhook_events` | Inbox compartido. El consumidor de pruebas usa el proveedor interno `mercado_pago_campaign_test` y vincula cada entrega al vendedor dedicado. Persistencia de recurso firmado, deduplicación y retries. |
+
+## Invariantes
+
+- La admisión y los movimientos se aplican bajo lock de la campaña. El efecto de crédito/reverso, número siguiente y asignaciones se confirman en una transacción. PostgreSQL refuerza unicidad del número, de claves idempotentes y de referencias externas cuando son inequívocas.
+- En un intento online, el importe esperado se calcula al admitir la cantidad entera positiva y se guarda junto al precio unitario. La coincidencia se verifica en centavos contra ese importe esperado. Un cobro discrepante se guarda con su propio importe observado en un asiento de revisión; queda fuera del saldo vigente, de la asignación y del cálculo de remanentes.
+- El saldo de principal del aporte es el original confirmado menos pérdidas aplicadas más restituciones verificadas acotadas a las pérdidas previas. El total histórico, los reversos y las restituciones salen del diario, independiente de las observaciones de conciliación.
+- Directos vigentes = parte entera de saldo/unitario. Su reversión retira números más altos con un orden estable. Una restitución verificada puede reactivar números directos del mismo aporte. El resto del saldo que no completa un corazón queda en la recaudación y no se agrupa (DEC-006).
+- La posición visual se calcula ordenando corazones vigentes por número histórico. La sección principal contiene los primeros hasta la meta y la adicional contiene los siguientes. La consulta por número resuelve también los retirados. El mayor número histórico nunca se usa como progreso.
+- Conciliación: guardar neto verificado y monto liquidado verificado como datos separados y anulables, con comisión verificada opcional y evidencia. Los importes de egresos llevan signo negativo en el neto/liquidación. La falta de evidencia deja valores pendientes. El porcentaje financiero interno usa la liquidación observada y evita duplicar reportes de la misma transferencia. Un pago en efectivo sin comisión puede conciliarse explícitamente al registrar evidencia.
+- El diario rechaza actualización y eliminación desde PostgreSQL. La migración puede revertirse en una base de desarrollo vacía. Si existe historial financiero, la reversión de esquema se bloquea para preservar el registro.

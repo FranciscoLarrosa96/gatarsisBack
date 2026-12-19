@@ -13,8 +13,12 @@
     "test:e2e": "jest --config ./test/jest-e2e.json --runInBand",
     "db:migration:generate": "typeorm-ts-node-commonjs migration:generate src/database/migrations/AutoMigration -d src/database/data-source.ts",
     "db:migration:run": "typeorm-ts-node-commonjs migration:run -d src/database/data-source.ts",
+    "postdb:migration:run": "node -e \"if(process.env.NODE_ENV==='production' && process.env.CAMPAIGN_MP_SHARED==='true') require('./dist/database/seeds/campaign-launch.seed.js')\" -- --deploy",
+    "db:migration:run:compiled": "typeorm migration:run -d dist/database/data-source.js",
     "db:migration:revert": "typeorm-ts-node-commonjs migration:revert -d src/database/data-source.ts",
     "db:seed": "ts-node -r tsconfig-paths/register src/database/seeds/dev.seed.ts",
+    "db:seed:campaign": "ts-node src/database/seeds/campaign-launch.seed.ts",
+    "release:campaign": "npm run db:migration:run:compiled && node dist/database/seeds/campaign-launch.seed.js --deploy",
     "admin:bootstrap": "ts-node -r tsconfig-paths/register src/admin/bootstrap-admin.ts"
   },
   "dependencies": {
