@@ -1,0 +1,20 @@
+# Historial de versiones de Gatarsis
+
+Cada versión agrupa las revisiones de frontend y backend que funcionan juntas en producción. Las fechas se expresan en UTC.
+
+## v1.1.0 · 24 de diciembre de 2026 · Corazones
+
+El formulario ofrece primero el nombre o apodo y deja desmarcada la opción de donar de forma anónima. Ambos campos de texto son opcionales. Quien elige anonimato puede publicar una dedicatoria sin enviar su nombre.
+
+Al acreditarse el aporte, el mural muestra la dedicatoria sin aprobación previa. El equipo puede ocultarla y retirar el nombre desde el panel. Las dedicatorias anteriores y los aportes manuales conservan su estado.
+
+| Componente | Revisión publicada | Revisión anterior | Despliegue |
+| --- | --- | --- | --- |
+| Backend | [e6aef27](https://github.com/FranciscoLarrosa96/gatarsisBack/commit/e6aef27ec22ddda5d90d9e89147cff967dff640f) | [d751bb9](https://github.com/FranciscoLarrosa96/gatarsisBack/commit/d751bb978a094a55368da4df6bb0ae7c19073b7a) | [Render](https://dashboard.render.com/web/srv-dajh4j95efls738tpc70/deploys/dep-dcm990k9v7es73814q2g) |
+| Frontend | [cd30e30](https://github.com/FranciscoLarrosa96/gatarsis/commit/cd30e30d3c058731d456e29fc1a09b2115fc08bb) | [9438cd7](https://github.com/FranciscoLarrosa96/gatarsis/commit/9438cd7469dffde5f8a35ea8749c885fe7feca94) | [Vercel](https://vercel.com/francisco-larrosas-projects/gatarsis/63gcND1uQisFAWxk3hiFLs4daBkA) |
+
+**Verificación.** Pasaron las compilaciones, 309 pruebas del frontend, 59 unitarias del backend y 10 de integración con PostgreSQL aislado. Se repitieron las 28 pruebas del frontend de Corazones antes de publicar. En producción se verificaron la salud de la API, la campaña y el progreso. En Chrome se revisó el formulario hasta el resumen con nombre a 1440 px y con anonimato a 390 px, con las solicitudes de pago bloqueadas.
+
+**Despliegue.** Se publicó primero el backend y después el frontend. Esta versión no requiere migraciones ni variables de entorno nuevas.
+
+**Reversión.** Revertir primero `cd30e30` en el frontend y después `e6aef27` en el backend. Publicar cada reversión en su respectiva rama `main` y comprobar el despliegue. Los mensajes ya publicados se pueden ocultar desde Moderación. [Procedimiento del SDD](release.md#publicación-de-dedicatorias-online).

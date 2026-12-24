@@ -4,6 +4,7 @@ Especificación compartida por el backend `gatarsisBack` y el frontend `rescatad
 
 | Documento | Qué resuelve |
 | --- | --- |
+| [Historial de versiones](CHANGELOG.md) | Cambios, commits de ambos repositorios, pruebas y reversión |
 | [Discovery](discovery.md) | Arquitectura verificada, reutilización y brechas |
 | [Plan](plan.md) | Fases, dependencias, entrega y reversión |
 | [Modelo de datos](data-model.md) | Persistencia, dinero y asignación de corazones |

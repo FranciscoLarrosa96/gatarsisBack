@@ -145,4 +145,4 @@ Exportación de Render 09:56 UTC en formato directory, SHA-256 30E75247DC4CDC55B
 
 - Frontend de Gatarsis, `src/app/solidarity-campaigns/`: campo de nombre visible por defecto, anonimato opcional y dedicatoria sin casillas de autorización. La simulación publica la dedicatoria cuando el resultado se confirma. Pasaron 309 pruebas Angular, incluidas las variantes con nombre y anónima, y la compilación de producción de campañas.
 - Backend: las nuevas intenciones online con dedicatoria publicable usan el estado existente `APPROVED`. La lectura pública sigue limitada a corazones vigentes. Pasaron 59 pruebas unitarias, el build y 10 pruebas de campañas sobre PostgreSQL local aislado, incluidas la acreditación, la ocultación y el reintento.
-- Estado de entrega: verificado localmente. Para publicar, seguir [el orden de entrega](release.md#publicación-de-dedicatorias-online).
+- Entrega publicada y verificada en producción el 24/12/2026 UTC. El [historial de versiones](CHANGELOG.md) registra ambas revisiones de v1.1.0 y su reversión.

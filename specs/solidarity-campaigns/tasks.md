@@ -101,3 +101,4 @@ Marcá una tarea únicamente después de verificar su entrega. Registrá resulta
 
 - [x] Revisar el formulario y la simulación con nombre, anonimato y dedicatoria sin casillas de publicación.
 - [x] Verificar visibilidad al acreditar el pago, moderación posterior y compatibilidad con los aportes existentes.
+- [x] Publicar los dos componentes, verificar el formulario en producción y registrar [v1.1.0](CHANGELOG.md).
