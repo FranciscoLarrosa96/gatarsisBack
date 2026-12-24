@@ -96,3 +96,8 @@ Marcá una tarea únicamente después de verificar su entrega. Registrá resulta
 - [x] DEC-018. Repetir la celebración cada 10 segundos con la meta cumplida y pausar fuera de pantalla.
 
 - [x] Destacar el agradecimiento de meta cumplida y conservar el aviso de excedentes.
+
+## Reconocimiento del aporte online
+
+- [x] Revisar el formulario y la simulación con nombre, anonimato y dedicatoria sin casillas de publicación.
+- [x] Verificar visibilidad al acreditar el pago, moderación posterior y compatibilidad con los aportes existentes.

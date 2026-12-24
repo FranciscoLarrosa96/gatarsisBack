@@ -140,3 +140,9 @@ Mensaje destacado con entrada breve y alternativa sin animación. Verificado con
 ## Respaldo previo al despliegue · 19/12/2026
 
 Exportación de Render 09:56 UTC en formato directory, SHA-256 30E75247DC4CDC55B9832CF8F7F8D5580F1F53B89B26F221FEDA2709097CC4EB. Restauración de esquema y datos en PostgreSQL 17 local temporal con pg_restore --single-transaction --exit-on-error --no-owner --no-privileges. Se verificaron 21 tablas públicas, 17 migraciones registradas y ausencia de campaigns. Se eliminó únicamente la copia temporal. No se ensayaron roles ni permisos. No se modificó producción. Pendiente autorización para desplegar, revisar cambios remotos y confirmar borrador antes de activar cobros.
+
+## Simplificación del aporte online
+
+- Frontend de Gatarsis, `src/app/solidarity-campaigns/`: campo de nombre visible por defecto, anonimato opcional y dedicatoria sin casillas de autorización. La simulación publica la dedicatoria cuando el resultado se confirma. Pasaron 309 pruebas Angular, incluidas las variantes con nombre y anónima, y la compilación de producción de campañas.
+- Backend: las nuevas intenciones online con dedicatoria publicable usan el estado existente `APPROVED`. La lectura pública sigue limitada a corazones vigentes. Pasaron 59 pruebas unitarias, el build y 10 pruebas de campañas sobre PostgreSQL local aislado, incluidas la acreditación, la ocultación y el reintento.
+- Estado de entrega: verificado localmente. Para publicar, seguir [el orden de entrega](release.md#publicación-de-dedicatorias-online).

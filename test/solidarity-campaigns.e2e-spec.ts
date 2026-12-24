@@ -465,6 +465,57 @@ describe("solidarity campaigns (PostgreSQL)", () => {
     expect((await progress(c.public)).body.grossRaisedInCents).toBe(75_000);
   });
 
+  it.each([false, true])(
+    "publishes an online dedication after credit and allows hiding it (anonymous: %s)",
+    async (anonymous) => {
+      const c = await campaign(1);
+      const key = randomUUID();
+      const submit = () =>
+        request(app.getHttpServer())
+          .post(c.public + "/donations")
+          .set("Idempotency-Key", key)
+          .send({
+            quantity: 1,
+            recognition: {
+              anonymous,
+              displayName: "Luna",
+              publishName: true,
+              message: "Por más rescates.",
+              publishMessage: true,
+            },
+          })
+          .expect(201);
+      const intent = await submit();
+      const donation = await db
+        .getRepository(CampaignDonation)
+        .findOneByOrFail({ campaignId: c.id });
+      const heart = () => request(app.getHttpServer()).get(c.public + "/hearts/1");
+      await heart().expect(404);
+
+      await finance.applyVerifiedPayment({
+        campaignId: c.id,
+        donationId: donation.id,
+        paymentId: randomUUID(),
+        currency: "ARS",
+        amountInCents: unit,
+        confirmedAt: new Date(),
+      });
+      const displayName = anonymous ? null : "Luna";
+      expect((await heart().expect(200)).body.dedication).toEqual({
+        displayName,
+        message: "Por más rescates.",
+      });
+
+      await post(c.admin + "/donations/" + donation.id + "/moderation")
+        .send({ status: "HIDDEN" })
+        .expect(201);
+      expect((await submit()).body.publicToken).toBe(intent.body.publicToken);
+      expect((await heart().expect(200)).body.dedication).toEqual(
+        anonymous ? null : { displayName, message: null },
+      );
+    },
+  );
+
   it("rolls back the financial entry and balance when heart assignment fails", async () => {
     const c = await campaign(1);
     const intent = await request(app.getHttpServer())

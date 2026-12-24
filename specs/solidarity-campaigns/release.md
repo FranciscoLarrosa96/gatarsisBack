@@ -74,3 +74,9 @@ Si todavía no hubo preferencias, desactivar primero la entrada, después LIVE, 
 1. Ante un incidente, apagar `CAMPAIGN_MP_ACCEPT_PAYMENTS` o pausar en administración. Conservar `CAMPAIGN_MP_LIVE`, credenciales y endpoint para recibir y conciliar los pagos ya iniciados. Revisar trabajos con reintentos agotados, estados en revisión y liquidaciones pendientes.
 2. Para retirar la ficha, configurar `CAMPAIGN_PUBLIC_ENABLED=false`. Mantener disponible la ruta de retorno privada y el backend que consume el inbox. Elegir el artefacto y revisión anterior según su compatibilidad con los eventos pendientes.
 3. Mantener migraciones aditivas en incidentes. La segunda migración impide una reversión destructiva si hay checkouts, observaciones o filas de inbox de campañas en testing o producción. La primera protege el historial financiero. La restauración de datos requiere conciliar todas las operaciones posteriores al respaldo antes de reabrir.
+
+## Publicación de dedicatorias online
+
+1. Publicar primero el backend en Render y después el frontend en Vercel. El contrato conserva `publishName` y `publishMessage`, sin migración ni cambios de entorno. Desde el despliegue del backend, las dedicatorias de nuevas intenciones que traigan `publishMessage: true` serán visibles cuando se acredite el aporte. Las intenciones ya registradas conservan su estado.
+2. Verificar que la campaña siga activa y que el formulario muestre el campo de nombre, el anonimato desmarcado y el aviso de publicación. La publicación al acreditar y la ocultación posterior se verificaron con PostgreSQL aislado y evidencia de pago simulada.
+3. Para revertir el cambio, reponer primero la versión anterior del frontend y después la del backend. Los aportes conservan su estado de moderación. Para quitar una dedicatoria que ya se publicó, usar **Ocultar dedicatoria** en el panel y conservar su auditoría.

@@ -16,6 +16,7 @@ import {
   CampaignHeart,
   CampaignStatus,
   DonationOrigin,
+  ModerationStatus,
   EntryKind,
 } from "./campaign.entities";
 import {
@@ -116,6 +117,9 @@ export class CampaignFinanceService {
       const donation = await manager.save(
         manager.create(CampaignDonation, {
           ...preferences,
+          moderation: preferences.publishMessage
+            ? ModerationStatus.APPROVED
+            : preferences.moderation,
           id,
           campaignId: campaign.id,
           origin: DonationOrigin.ONLINE,

@@ -71,3 +71,7 @@ Dibujar sobre el mural en una capa temporal sin interacción. Comparar el progre
 ## DEC-018 - Celebración recurrente
 
 Sustituye el disparo único de DEC-017. Cada visita con la meta cumplida inicia la celebración al mostrar el mural. Al ocultarse, detener el dibujo y el temporizador. Al volver, iniciar un ciclo nuevo sin acumular repeticiones.
+
+## Dedicatorias online con moderación posterior
+
+Mostrar el campo de nombre primero y ofrecer el anonimato con una casilla desmarcada. El texto opcional ingresado se publica al acreditar el aporte, según el aviso del formulario. Conservar los campos de autorización en el contrato y derivarlos de los datos ingresados. Solo las nuevas intenciones online con dedicatoria publicable usan el estado existente `APPROVED`. El panel sigue pudiendo ocultar dedicatorias y retirar nombres. Mantener los aportes manuales y las dedicatorias anteriores bajo sus estados vigentes.
