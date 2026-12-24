@@ -146,3 +146,7 @@ Exportación de Render 09:56 UTC en formato directory, SHA-256 30E75247DC4CDC55B
 - Frontend de Gatarsis, `src/app/solidarity-campaigns/`: campo de nombre visible por defecto, anonimato opcional y dedicatoria sin casillas de autorización. La simulación publica la dedicatoria cuando el resultado se confirma. Pasaron 309 pruebas Angular, incluidas las variantes con nombre y anónima, y la compilación de producción de campañas.
 - Backend: las nuevas intenciones online con dedicatoria publicable usan el estado existente `APPROVED`. La lectura pública sigue limitada a corazones vigentes. Pasaron 59 pruebas unitarias, el build y 10 pruebas de campañas sobre PostgreSQL local aislado, incluidas la acreditación, la ocultación y el reintento.
 - Entrega publicada y verificada en producción el 24/12/2026 UTC. El [historial de versiones](CHANGELOG.md) registra ambas revisiones de v1.1.0 y su reversión.
+
+## DEC-019 - Celebración de los hitos
+
+Frontend implementado en `campaign-road.component.*`, sin cambios de contrato. Pasaron 315 pruebas y la compilación de campaña. En Chromium con API simulada se verificaron 115 corazones a 1440 px (claro y oscuro) y 390 px, 715 a 320 px con el hito fuera de la pantalla inicial, y movimiento reducido. Sin desborde horizontal ni errores JS. Publicado y verificado en producción el 24/12/2026 UTC como [v1.1.1](CHANGELOG.md).

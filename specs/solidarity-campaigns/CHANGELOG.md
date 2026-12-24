@@ -10,6 +10,21 @@ Cada versión agrupa las revisiones de frontend y backend que funcionan juntas e
 4. Documentá el rollback con las revisiones de destino, el orden, el tratamiento de datos o migraciones y las comprobaciones posteriores. Si se ejecuta, registrá la fecha, el motivo y el resultado en la misma entrada.
 5. Verificá la entrada en `main` del backend antes de cerrar la entrega. Un commit exclusivamente de registro se incluye en la versión que documenta.
 
+## v1.1.1 · 24 de diciembre de 2026 · Hitos de Corazones
+
+El camino a los 850 festeja el último hito alcanzado: el gatito salta y salen corazones al cruzarlo. El hito queda escrito junto a lo que falta para el próximo. Con movimiento reducido se muestra solo el mensaje.
+
+| Componente | Revisión publicada | Revisión anterior | Despliegue |
+| --- | --- | --- | --- |
+| Frontend | [46698f3](https://github.com/FranciscoLarrosa96/gatarsis/commit/46698f30c029792206239a8a5a6ecf9bd8ad654c) | [8462c68](https://github.com/FranciscoLarrosa96/gatarsis/commit/8462c686829674338d0562ef0d0469f2f69ea71d) | [Vercel](https://vercel.com/francisco-larrosas-projects/gatarsis/CF4o2A1FmMKNaCcotmsHhnSKSNJM) |
+| Backend | Sin cambios, sigue [e6aef27](https://github.com/FranciscoLarrosa96/gatarsisBack/commit/e6aef27ec22ddda5d90d9e89147cff967dff640f) | Sin cambios | Sin despliegue |
+
+**Verificación.** Pasaron la compilación de campaña y 315 pruebas del frontend. En producción se comprobó el festejo con 115 corazones a 1440 y 390 px, el movimiento reducido, el formulario de aporte presente y la carga de inicio, tienda, rifa y adopciones, sin errores JS. No se iniciaron pagos.
+
+**Despliegue.** Publicado el 24/12/2026 a las 21:08 UTC. Solo frontend, sin cambios de contrato, migraciones ni variables de entorno.
+
+**Reversión.** Ejecutar `git revert 46698f3` en el frontend y publicar en `main`, o restaurar en Vercel el despliegue de `8462c68`. Comprobar que /corazones cargue el mural, el camino y el formulario de aporte. No requiere cambios en el backend ni en los datos.
+
 ## v1.1.0 · 24 de diciembre de 2026 · Corazones
 
 El formulario ofrece primero el nombre o apodo y deja desmarcada la opción de donar de forma anónima. Ambos campos de texto son opcionales. Quien elige anonimato puede publicar una dedicatoria sin enviar su nombre.

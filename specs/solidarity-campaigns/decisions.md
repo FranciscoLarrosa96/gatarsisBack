@@ -75,3 +75,7 @@ Sustituye el disparo único de DEC-017. Cada visita con la meta cumplida inicia 
 ## Dedicatorias online con moderación posterior
 
 Mostrar el campo de nombre primero y ofrecer el anonimato con una casilla desmarcada. El texto opcional ingresado se publica al acreditar el aporte, según el aviso del formulario. Conservar los campos de autorización en el contrato y derivarlos de los datos ingresados. Solo las nuevas intenciones online con dedicatoria publicable usan el estado existente `APPROVED`. El panel sigue pudiendo ocultar dedicatorias y retirar nombres. Mantener los aportes manuales y las dedicatorias anteriores bajo sus estados vigentes.
+
+## DEC-019 - Celebración de los hitos
+
+Al recorrer el camino, festejar una vez por visita el último hito alcanzado y volver a festejar si el progreso del servidor cruza otro con la página abierta. Esperar a que el hito esté a la vista. Dejar escrito el último hito alcanzado junto a lo que falta para el próximo, también con movimiento reducido, que omite el salto y las partículas. La meta conserva la celebración del mural de DEC-018.

@@ -102,3 +102,8 @@ Marcá una tarea únicamente después de verificar su entrega. Registrá resulta
 - [x] Revisar el formulario y la simulación con nombre, anonimato y dedicatoria sin casillas de publicación.
 - [x] Verificar visibilidad al acreditar el pago, moderación posterior y compatibilidad con los aportes existentes.
 - [x] Publicar los dos componentes, verificar el formulario en producción y registrar [v1.1.0](CHANGELOG.md).
+
+## DEC-019 - Celebración de los hitos
+
+- [x] Festejar el último hito alcanzado en `campaign-road.component.ts` y dejarlo escrito en el camino.
+- [x] Revisión visual de Gatarsis y publicación del frontend, [v1.1.1](CHANGELOG.md).
