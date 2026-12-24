@@ -107,3 +107,10 @@ Marcá una tarea únicamente después de verificar su entrega. Registrá resulta
 
 - [x] Festejar el último hito alcanzado en `campaign-road.component.ts` y dejarlo escrito en el camino.
 - [x] Revisión visual de Gatarsis y publicación del frontend, [v1.1.1](CHANGELOG.md).
+
+## DEC-020 - Pueblo de fondo en el hero
+
+- [x] AC-26 · Implementar `campaign-town.component.ts` y verificar ventanas, contraste, celular y movimiento reducido.
+- [x] Revisión visual de Gatarsis.
+- [ ] Probar en celulares reales.
+- [x] Publicar el frontend y registrar [v1.2.0](CHANGELOG.md).

@@ -10,6 +10,21 @@ Cada versión agrupa las revisiones de frontend y backend que funcionan juntas e
 4. Documentá el rollback con las revisiones de destino, el orden, el tratamiento de datos o migraciones y las comprobaciones posteriores. Si se ejecuta, registrá la fecha, el motivo y el resultado en la misma entrada.
 5. Verificá la entrada en `main` del backend antes de cerrar la entrega. Un commit exclusivamente de registro se incluye en la versión que documenta.
 
+## v1.2.0 · 24 de diciembre de 2026 · El pueblo de Corazones
+
+El hero de Corazones muestra las sierras de Tandil, la Piedra Movediza y un pueblo donde cada corazón prende siempre la misma ventana. El cielo amanece al acercarse a la meta. Con movimiento reducido el paisaje queda quieto. Se retiró la nota que aclaraba que el progreso refleja los aportes confirmados antes de comisiones.
+
+| Componente | Revisión publicada | Revisión anterior | Despliegue |
+| --- | --- | --- | --- |
+| Frontend | [708e268](https://github.com/FranciscoLarrosa96/gatarsis/commit/708e268f513d7bdff9fb4b3114cfa6c003311562) | [46698f3](https://github.com/FranciscoLarrosa96/gatarsis/commit/46698f30c029792206239a8a5a6ecf9bd8ad654c) | [Vercel](https://vercel.com/francisco-larrosas-projects/gatarsis/C8FwcZ5CbmrVXmpLQfspWcdK8Pp2) |
+| Backend | Sin cambios, sigue [e6aef27](https://github.com/FranciscoLarrosa96/gatarsisBack/commit/e6aef27ec22ddda5d90d9e89147cff967dff640f) | Sin cambios | Sin despliegue |
+
+**Verificación.** Pasaron la compilación de campaña y 317 pruebas del frontend. En producción se comprobó el pueblo con 118 corazones a 1600, 1440 y 390 px, claro, oscuro y movimiento reducido, la apertura del formulario de aporte y la carga de inicio, tienda, rifa y adopciones, sin errores JS. No se iniciaron pagos. Pendiente la prueba en celulares reales.
+
+**Despliegue.** Publicado el 24/12/2026 a las 22:22 UTC. Solo frontend, sin cambios de contrato, migraciones ni variables de entorno.
+
+**Reversión.** Ejecutar `git revert 708e268` en el frontend y publicar en `main`, o restaurar en Vercel el [despliegue de 46698f3](https://vercel.com/francisco-larrosas-projects/gatarsis/CF4o2A1FmMKNaCcotmsHhnSKSNJM). Comprobar que /corazones cargue el mural, el camino y el formulario de aporte. No requiere cambios en el backend ni en los datos.
+
 ## v1.1.1 · 24 de diciembre de 2026 · Hitos de Corazones
 
 El camino a los 850 festeja el último hito alcanzado: el gatito salta y salen corazones al cruzarlo. El hito queda escrito junto a lo que falta para el próximo. Con movimiento reducido se muestra solo el mensaje.

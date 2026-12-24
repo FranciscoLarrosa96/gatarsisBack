@@ -59,3 +59,7 @@ El alcance inicial del producto es el lanzamiento de esta campaña. Su configura
 ## Ajuste visual del mural de 850
 
 El mosaico no muestra el gato decorativo. Cada fila es simétrica y la punta tiene una sola posición. La dedicatoria admite 500 caracteres en aportes públicos y manuales.
+
+### AC-26 · Pueblo del hero
+
+El fondo muestra tantas ventanas encendidas como corazones vigentes hasta la meta. Abrir un corazón del mural principal destaca su ventana. Los textos del hero conservan contraste suficiente en claro, oscuro y con la meta cumplida. La animación se detiene fuera de pantalla y con movimiento reducido el paisaje aparece completo y quieto. El fondo no recibe foco ni se anuncia a lectores de pantalla.

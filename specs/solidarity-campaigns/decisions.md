@@ -79,3 +79,7 @@ Mostrar el campo de nombre primero y ofrecer el anonimato con una casilla desmar
 ## DEC-019 - Celebración de los hitos
 
 Al recorrer el camino, festejar una vez por visita el último hito alcanzado y volver a festejar si el progreso del servidor cruza otro con la página abierta. Esperar a que el hito esté a la vista. Dejar escrito el último hito alcanzado junto a lo que falta para el próximo, también con movimiento reducido, que omite el salto y las partículas. La meta conserva la celebración del mural de DEC-018.
+
+## DEC-020 - Pueblo de fondo en el hero
+
+Reemplazar el fondo liso del hero de Corazones por las sierras de Tandil con la Piedra Movediza, dos gatos y un pueblo. Cada corazón vigente del mural principal prende una ventana, siempre la misma para cada posición, y el cielo amanece al acercarse a la meta. El dibujo es decorativo y toma el progreso del servidor. Con metas de más de 1.200 corazones, las ventanas representan la proporción alcanzada. El fondo «Pelaje» queda guardado para el futuro en `docs/ideas/fondo-pelaje/` del frontend.

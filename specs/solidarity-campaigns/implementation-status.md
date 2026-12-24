@@ -150,3 +150,7 @@ Exportación de Render 09:56 UTC en formato directory, SHA-256 30E75247DC4CDC55B
 ## DEC-019 - Celebración de los hitos
 
 Frontend implementado en `campaign-road.component.*`, sin cambios de contrato. Pasaron 315 pruebas y la compilación de campaña. En Chromium con API simulada se verificaron 115 corazones a 1440 px (claro y oscuro) y 390 px, 715 a 320 px con el hito fuera de la pantalla inicial, y movimiento reducido. Sin desborde horizontal ni errores JS. Publicado y verificado en producción el 24/12/2026 UTC como [v1.1.1](CHANGELOG.md).
+
+## DEC-020 - Pueblo de fondo en el hero
+
+Frontend implementado en `campaign-town.component.ts`, sin cambios de contrato. Pasaron 317 pruebas y la compilación de campaña. En Chromium con API simulada se verificaron 0, 118, 400, 600 y 850 corazones entre 390 y 1600 px, claro y oscuro, API de progreso caída, movimiento reducido y la ventana destacada con `?corazon=30`, sin desborde horizontal. Publicado y verificado en producción el 24/12/2026 UTC como [v1.2.0](CHANGELOG.md). Pendiente la prueba en celulares reales.
