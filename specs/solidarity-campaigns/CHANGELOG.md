@@ -2,6 +2,14 @@
 
 Cada versión agrupa las revisiones de frontend y backend que funcionan juntas en producción. Las fechas se expresan en UTC.
 
+## Cómo registrar un pase a producción
+
+1. Antes del despliegue, anotá el commit activo de cada componente en Vercel y Render y cómo volver a esas revisiones.
+2. Agregá la versión más reciente arriba del historial. Incluí fecha UTC, cambios y enlaces a los commits anteriores y publicados de ambos repositorios. Si solo cambia un componente, identificá la revisión que sigue activa en el otro.
+3. En entregas coordinadas, actualizá la misma entrada tras cada despliegue. Anotá el estado real de cada componente, los enlaces a los despliegues, las verificaciones y cualquier migración o cambio de configuración relevante. Omití secretos y datos personales.
+4. Documentá el rollback con las revisiones de destino, el orden, el tratamiento de datos o migraciones y las comprobaciones posteriores. Si se ejecuta, registrá la fecha, el motivo y el resultado en la misma entrada.
+5. Verificá la entrada en `main` del backend antes de cerrar la entrega. Un commit exclusivamente de registro se incluye en la versión que documenta.
+
 ## v1.1.0 · 24 de diciembre de 2026 · Corazones
 
 El formulario ofrece primero el nombre o apodo y deja desmarcada la opción de donar de forma anónima. Ambos campos de texto son opcionales. Quien elige anonimato puede publicar una dedicatoria sin enviar su nombre.
