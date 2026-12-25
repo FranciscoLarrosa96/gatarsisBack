@@ -166,10 +166,6 @@ describe("solidarity campaigns (PostgreSQL)", () => {
       .expect(201);
     const heart = () =>
       request(app.getHttpServer()).get(`${c.public}/hearts/1`).expect(200);
-    expect((await heart()).body.dedication).toBeNull();
-    await post(`${c.admin}/donations/${donated.body.id}/moderation`)
-      .send({ status: "APPROVED" })
-      .expect(201);
     expect((await heart()).body.dedication).toEqual({
       displayName: null,
       message: "á".repeat(500),
@@ -208,7 +204,7 @@ describe("solidarity campaigns (PostgreSQL)", () => {
       hearts: [{ number: 1, origin: "DIRECT", active: true }],
     });
     const filters = new URLSearchParams({
-      origin: "MANUAL", state: "CONFIRMED", moderation: "PENDING", search: "Historial",
+      origin: "MANUAL", state: "CONFIRMED", moderation: "APPROVED", search: "Historial",
       from: new Date(Date.now() - 60_000).toISOString(),
       to: new Date(Date.now() + 60_000).toISOString(),
     });
@@ -216,13 +212,63 @@ describe("solidarity campaigns (PostgreSQL)", () => {
     const journal = await authGet(`${c.admin}/financial-entries?kind=CREDIT&donationId=${donated.id}`).expect(200);
     expect(journal.body.items).toMatchObject([{ donationId: donated.id, kind: "CREDIT", amountInCents: 150_000 }]);
     expect(journal.body.items[0].actorId).toBeTruthy();
-    await post(`${detail}/moderation`).send({ status: "APPROVED" }).expect(201);
     await post(`${detail}/recognition/withdraw-name`).expect(201);
     const heart = () => request(app.getHttpServer()).get(`${c.public}/hearts/1`).expect(200);
     expect((await heart()).body.dedication).toEqual({ displayName: null, message: "Dedicatoria autorizada" });
     await post(`${detail}/moderation`).send({ status: "HIDDEN" }).expect(201);
     expect((await heart()).body.dedication).toBeNull();
     expect((await progress(c.public)).body.grossRaisedInCents).toBe(150_000);
+  });
+
+  it("adds and corrects the dedication of a manual contribution without touching money or name", async () => {
+    const c = await campaign();
+    const { body: donated } = await post(`${c.admin}/donations/manual`)
+      .send({
+        ...manualBody(150_000),
+        recognition: { anonymous: false, displayName: "Luna", publishName: true },
+      })
+      .expect(201);
+    const detail = `${c.admin}/donations/${donated.id}`;
+    const url = `${detail}/dedication`;
+    const heart = async () =>
+      (await request(app.getHttpServer()).get(`${c.public}/hearts/1`).expect(200)).body.dedication;
+    const before = (await authGet(detail).expect(200)).body;
+    expect(await heart()).toEqual({ displayName: "Luna", message: null });
+
+    await request(app.getHttpServer()).post(url).send({ message: "Hola" }).expect(401);
+    for (const message of ["   ", "a".repeat(501), null])
+      await post(url).send({ message }).expect(400);
+    const other = await campaign();
+    await post(`${other.admin}/donations/${donated.id}/dedication`).send({ message: "Hola" }).expect(404);
+
+    await post(url).send({ message: "  Por los michis  " }).expect(201);
+    await post(url).send({ message: "Por los michis" }).expect(201);
+    expect(await heart()).toEqual({ displayName: "Luna", message: "Por los michis" });
+    await post(`${detail}/moderation`).send({ status: "HIDDEN" }).expect(201);
+    await post(url).send({ message: "Por todos los michis" }).expect(201);
+    expect(await heart()).toEqual({ displayName: "Luna", message: "Por todos los michis" });
+
+    expect((await authGet(detail).expect(200)).body).toEqual({
+      ...before,
+      moderation: "APPROVED",
+      recognition: { ...before.recognition, message: "Por todos los michis", publishMessage: true },
+    });
+    const logs = await db.query(
+      "SELECT metadata FROM admin_audit_logs WHERE action = 'CAMPAIGN_DEDICATION_EDITED' AND entity_id = $1 ORDER BY created_at",
+      [donated.id],
+    );
+    expect(logs).toEqual([
+      { metadata: { campaignId: c.id, replaced: false } },
+      { metadata: { campaignId: c.id, replaced: true } },
+    ]);
+
+    await request(app.getHttpServer())
+      .post(`${c.public}/donations`)
+      .set("Idempotency-Key", randomUUID())
+      .send({ quantity: 1, recognition: { publishMessage: true, message: "Texto del donante" } })
+      .expect(201);
+    const online = await db.getRepository(CampaignDonation).findOneByOrFail({ campaignId: c.id, message: "Texto del donante" });
+    await post(`${c.admin}/donations/${online.id}/dedication`).send({ message: "Otro" }).expect(409);
   });
 
   it("implements DEC-004 at 850 hearts, retaining withdrawn IDs and returning to the goal", async () => {

@@ -83,3 +83,11 @@ Al recorrer el camino, festejar una vez por visita el último hito alcanzado y v
 ## DEC-020 - Pueblo de fondo en el hero
 
 Reemplazar el fondo liso del hero de Corazones por las sierras de Tandil con la Piedra Movediza, dos gatos y un pueblo. Cada corazón vigente del mural principal prende una ventana, siempre la misma para cada posición, y el cielo amanece al acercarse a la meta. El dibujo es decorativo y toma el progreso del servidor. Con metas de más de 1.200 corazones, las ventanas representan la proporción alcanzada. El fondo «Pelaje» queda guardado para el futuro en `docs/ideas/fondo-pelaje/` del frontend.
+
+## DEC-021 - Aporte manual sin casillas de autorización
+
+Quien administra carga un aporte externo cuando ya tiene la autorización del donante. El formulario retira las casillas de anonimato, publicación y recepción. El nombre vacío equivale a un aporte anónimo y todo texto ingresado se publica. El paso de revisión muestra importe, medio, nombre y dedicatoria, y confirmar registra que el importe fue recibido. La dedicatoria manual queda `APPROVED` al registrarse, como en los aportes online.
+
+La dedicatoria de un aporte manual se puede agregar o corregir desde su detalle, con auditoría y sin cambios en importe, corazones ni nombre. El texto de un aporte online pertenece al donante: solo se puede ocultar.
+
+Motivo: con la casilla de publicación desmarcada, la dedicatoria se descartaba sin aviso y el panel no permitía recuperarla.

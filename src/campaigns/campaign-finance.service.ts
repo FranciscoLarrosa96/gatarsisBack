@@ -233,7 +233,12 @@ export class CampaignFinanceService {
         requestHash,
         recordedAt,
         reference,
-        preferences,
+        {
+          ...preferences,
+          moderation: preferences.publishMessage
+            ? ModerationStatus.APPROVED
+            : preferences.moderation,
+        },
       );
     });
   }

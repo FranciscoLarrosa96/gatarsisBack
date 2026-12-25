@@ -42,10 +42,11 @@ Para esta campaña, el importe esperado de una intención es `quantity × 100_00
 | GET `/admin/campaigns/:id/donations` | Lista paginada de aportes y saldos. |
 | GET `/admin/campaigns/:id/financial-entries` | Diario paginado incluyendo cobros en revisión y observaciones de conciliación. |
 | GET `/admin/campaigns/:id/hearts/:number/history` | Identidad histórica con su aporte (`donationId`), evento de emisión y transiciones causadas por movimientos confirmados. Sin tramos desde DEC-006. |
-| POST `/admin/campaigns/:id/donations/manual` | `Idempotency-Key`. Registra y confirma aporte externo con `amountInCents,method,reference?,occurredAt,recognition?`. |
+| POST `/admin/campaigns/:id/donations/manual` | `Idempotency-Key`. Registra y confirma aporte externo con `amountInCents,method,reference?,occurredAt,recognition?`. Una dedicatoria con `publishMessage` queda `APPROVED`. |
 | POST `/admin/campaigns/:id/donations/:donationId/adjust` | `Idempotency-Key`. Movimiento externo confirmado `REFUND/CHARGEBACK/RESTORE` con monto, fecha, evidencia de operación y motivo. Una restitución enlaza al asiento de la pérdida. Este endpoint registra el hecho externo y no ejecuta una devolución al proveedor. |
 | POST `/admin/campaigns/:id/financial-entries/:entryId/reconcile` | `Idempotency-Key`. Observación con `reference`, `feesInCents?`, `netInCents?`, `settledInCents?`, `fullySettled`. Los campos nulos representan dato desconocido. Los importes de egreso se representan con signo. Actualiza la vista de un movimiento confirmado sin duplicar principal. |
 | POST `/admin/campaigns/:id/donations/:donationId/moderation` | Aprueba u oculta la dedicatoria con auditoría. |
+| POST `/admin/campaigns/:id/donations/:donationId/dedication` | `message` obligatorio, 1 a 500 caracteres. Agrega o reemplaza la dedicatoria de un aporte `MANUAL` y la deja `APPROVED`. Repetir el mismo texto no genera otro registro. Un aporte `ONLINE` responde 409 `DEDICATION_NOT_EDITABLE`. La auditoría omite el texto. |
 | GET `/admin/campaign-payments/review` | Revisiones de pagos, notificaciones reintentables o agotadas y conciliaciones pendientes del vendedor de campañas del entorno activo. Paginación por lista. |
 | POST `/admin/campaign-payments/webhooks/:id/retry` | Reencola una notificación en revisión técnica. Responde 202 y registra la acción administrativa. |
 

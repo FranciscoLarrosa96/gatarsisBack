@@ -24,6 +24,7 @@ import {
   AdminEntryQueryDto,
   CreateCampaignDto,
   CreateIntentDto,
+  DedicationDto,
   EditCampaignDto,
   ManualDonationDto,
   ModerateDonationDto,
@@ -226,6 +227,15 @@ export class AdminCampaignsController {
     @Req() request: AdminRequest,
   ) {
     return this.management.moderate(id, donationId, body, request.admin!.id);
+  }
+
+  @Post(":id/donations/:donationId/dedication") dedicate(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Param("donationId", ParseUUIDPipe) donationId: string,
+    @Body() body: DedicationDto,
+    @Req() request: AdminRequest,
+  ) {
+    return this.management.dedicate(id, donationId, body, request.admin!.id);
   }
 
   @Post(":id/donations/:donationId/recognition/withdraw-name")

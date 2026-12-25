@@ -114,3 +114,9 @@ Marcá una tarea únicamente después de verificar su entrega. Registrá resulta
 - [x] Revisión visual de Gatarsis.
 - [ ] Probar en celulares reales.
 - [x] Publicar el frontend y registrar [v1.2.0](CHANGELOG.md).
+
+## DEC-021 - Aporte manual sin casillas de autorización
+
+- [x] AC-27 · Agregar o corregir la dedicatoria de un aporte manual desde el panel.
+- [x] AC-28 · Registrar un aporte manual sin casillas y publicar el nombre y la dedicatoria ingresados.
+- [ ] Publicar primero el backend y después el frontend, y registrar la versión en el [CHANGELOG](CHANGELOG.md).

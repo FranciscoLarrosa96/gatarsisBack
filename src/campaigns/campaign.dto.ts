@@ -172,6 +172,10 @@ export class ModerateDonationDto {
   status!: ModerationStatus.APPROVED | ModerationStatus.HIDDEN;
 }
 
+export class DedicationDto {
+  @Trim() @IsString() @IsNotEmpty() @MaxLength(500) message!: string;
+}
+
 export class PageDto {
   @Type(() => Number) @OptionalValue() @IsInt() @Min(1) @Max(1_000_000) page =
     1;

@@ -154,3 +154,9 @@ Frontend implementado en `campaign-road.component.*`, sin cambios de contrato. P
 ## DEC-020 - Pueblo de fondo en el hero
 
 Frontend implementado en `campaign-town.component.ts`, sin cambios de contrato. Pasaron 317 pruebas y la compilación de campaña. En Chromium con API simulada se verificaron 0, 118, 400, 600 y 850 corazones entre 390 y 1600 px, claro y oscuro, API de progreso caída, movimiento reducido y la ventana destacada con `?corazon=30`, sin desborde horizontal. Publicado y verificado en producción el 24/12/2026 UTC como [v1.2.0](CHANGELOG.md). Pendiente la prueba en celulares reales.
+
+## DEC-021 - Aporte manual sin casillas de autorización
+
+Implementado en ambos repositorios, en la rama `claude/exciting-fermi-o6qx2n`, sin publicar. Agrega un endpoint y no requiere migraciones ni variables de entorno. Publicar primero el backend: el botón nuevo del panel depende de ese endpoint.
+
+Verificado: 59 pruebas unitarias y compilación del backend, 11 E2E de campañas en PostgreSQL 16 aislado, 321 pruebas del frontend y compilación de campaña. La prueba de fecha del panel requiere la zona horaria de Argentina. Registro y corrección recorridos en Chromium a 390 px con API simulada, sin desborde horizontal. Pendiente la publicación y la prueba en celulares reales.

@@ -3,6 +3,7 @@ import { DataSource, QueryFailedError } from "typeorm";
 import { DomainError } from "../common/domain-error";
 import {
   CreateCampaignDto,
+  DedicationDto,
   EditCampaignDto,
   ModerateDonationDto,
   PageDto,
@@ -12,6 +13,8 @@ import {
   CampaignAction,
   CampaignDonation,
   CampaignStatus,
+  DonationOrigin,
+  ModerationStatus,
 } from "./campaign.entities";
 import { audit, campaignLock, findDonation } from "./campaign.rules";
 
@@ -185,6 +188,42 @@ export class CampaignManagementService {
         );
       }
       return { id: donationId, status: input.status };
+    });
+  }
+
+  // The admin vouches for manual contributions. Online texts belong to the donor.
+  dedicate(
+    campaignId: string,
+    donationId: string,
+    { message }: DedicationDto,
+    actorId: string,
+  ) {
+    return this.db.transaction(async (manager) => {
+      await campaignLock(manager, { id: campaignId });
+      const donation = await findDonation(manager, campaignId, donationId);
+      if (donation.origin !== DonationOrigin.MANUAL) {
+        throw new DomainError(
+          "DEDICATION_NOT_EDITABLE",
+          "Solo se puede editar la dedicatoria de un aporte externo.",
+        );
+      }
+      const moderation = ModerationStatus.APPROVED;
+      if (
+        donation.message !== message ||
+        !donation.publishMessage ||
+        donation.moderation !== moderation
+      ) {
+        await manager.update(
+          CampaignDonation,
+          { campaignId, id: donationId },
+          { message, publishMessage: true, moderation },
+        );
+        await audit(manager, actorId, "CAMPAIGN_DEDICATION_EDITED", donationId, {
+          campaignId,
+          replaced: !!donation.message,
+        });
+      }
+      return { id: donationId, message, status: moderation };
     });
   }
 
