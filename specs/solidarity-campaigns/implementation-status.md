@@ -157,6 +157,6 @@ Frontend implementado en `campaign-town.component.ts`, sin cambios de contrato. 
 
 ## DEC-021 - Aporte manual sin casillas de autorización
 
-Implementado en ambos repositorios, en la rama `claude/exciting-fermi-o6qx2n`, sin publicar. Agrega un endpoint y no requiere migraciones ni variables de entorno. Publicar primero el backend: el botón nuevo del panel depende de ese endpoint.
+Implementado en ambos repositorios y publicado el 25/12/2026 UTC como [v1.3.0](CHANGELOG.md). Agrega un endpoint y no requiere migraciones ni variables de entorno.
 
-Verificado: 59 pruebas unitarias y compilación del backend, 11 E2E de campañas en PostgreSQL 16 aislado, 321 pruebas del frontend y compilación de campaña. La prueba de fecha del panel requiere la zona horaria de Argentina. Registro y corrección recorridos en Chromium a 390 px con API simulada, sin desborde horizontal. Pendiente la publicación y la prueba en celulares reales.
+Verificado: 59 pruebas unitarias y compilación del backend, 11 E2E de campañas en PostgreSQL 16 aislado, 321 pruebas del frontend y compilación de campaña. La prueba de fecha del panel requiere la zona horaria de Argentina. Registro y corrección recorridos en Chromium a 390 px con API simulada, sin desborde horizontal. Pendiente la prueba con sesión real y en celulares reales.

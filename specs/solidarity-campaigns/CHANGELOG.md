@@ -10,6 +10,21 @@ Cada versión agrupa las revisiones de frontend y backend que funcionan juntas e
 4. Documentá el rollback con las revisiones de destino, el orden, el tratamiento de datos o migraciones y las comprobaciones posteriores. Si se ejecuta, registrá la fecha, el motivo y el resultado en la misma entrada.
 5. Verificá la entrada en `main` del backend antes de cerrar la entrega. Un commit exclusivamente de registro se incluye en la versión que documenta.
 
+## v1.3.0 · 25 de diciembre de 2026 · Aporte manual más simple
+
+El panel permite agregar o corregir la dedicatoria de un aporte manual. El registro manual deja de pedir casillas de autorización: el nombre y la dedicatoria ingresados se publican al confirmar y, sin nombre, el aporte queda anónimo. Los aportes anteriores conservan su estado.
+
+| Componente | Revisión publicada | Revisión anterior | Despliegue |
+| --- | --- | --- | --- |
+| Frontend | [f8261d7](https://github.com/FranciscoLarrosa96/gatarsis/commit/f8261d7d4ca5a910b16b9a5dad6223bc7544ae58) | [708e268](https://github.com/FranciscoLarrosa96/gatarsis/commit/708e268f513d7bdff9fb4b3114cfa6c003311562) | [Vercel](https://gatarsis-6fh0b1zfi-francisco-larrosas-projects.vercel.app) |
+| Backend | [3f70532](https://github.com/FranciscoLarrosa96/gatarsisBack/commit/3f705328c4dc4af22072f3ad31e4b53dc160bd58) | [e6aef27](https://github.com/FranciscoLarrosa96/gatarsisBack/commit/e6aef27ec22ddda5d90d9e89147cff967dff640f) | Render, `main` |
+
+**Verificación.** Pasaron 59 pruebas unitarias del backend, 11 E2E de campañas en PostgreSQL aislado, las pruebas del frontend y la compilación de campaña. En producción se comprobó, solo con lecturas, que la ruta nueva exige sesión (401; antes 404), la salud de la API, el progreso de la campaña, la carga de inicio, Corazones e ingreso al panel, y la presencia del botón nuevo en los archivos publicados. La protección contra bots de Vercel bloqueó la comprobación automática de tienda, rifa y adopciones, que se revisaron en la compilación local de la misma revisión, sin API. No se modificaron aportes ni se iniciaron pagos. Render se verificó por comportamiento, sin acceso a su panel. Pendiente la prueba del panel con sesión real.
+
+**Despliegue.** Publicado el 25/12/2026 UTC, backend a las 00:13 y frontend a las 00:14. Agrega un endpoint, sin migraciones ni variables de entorno.
+
+**Reversión.** Ejecutar `git revert f8261d7` en el frontend y publicar en `main`; después `git revert 3f70532` en el backend y publicar en `main`. Comprobar que el panel cargue los aportes y que /corazones muestre el mural. Las dedicatorias guardadas permanecen y se pueden ocultar desde el panel.
+
 ## v1.2.0 · 24 de diciembre de 2026 · El pueblo de Corazones
 
 El hero de Corazones muestra las sierras de Tandil, la Piedra Movediza y un pueblo donde cada corazón prende siempre la misma ventana. El cielo amanece al acercarse a la meta. Con movimiento reducido el paisaje queda quieto. Se retiró la nota que aclaraba que el progreso refleja los aportes confirmados antes de comisiones.

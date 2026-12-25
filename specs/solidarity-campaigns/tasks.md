@@ -119,4 +119,4 @@ Marcá una tarea únicamente después de verificar su entrega. Registrá resulta
 
 - [x] AC-27 · Agregar o corregir la dedicatoria de un aporte manual desde el panel.
 - [x] AC-28 · Registrar un aporte manual sin casillas y publicar el nombre y la dedicatoria ingresados.
-- [ ] Publicar primero el backend y después el frontend, y registrar la versión en el [CHANGELOG](CHANGELOG.md).
+- [x] Publicar primero el backend y después el frontend, y registrar [v1.3.0](CHANGELOG.md).
