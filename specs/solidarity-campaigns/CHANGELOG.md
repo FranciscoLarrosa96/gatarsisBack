@@ -10,6 +10,21 @@ Cada versión agrupa las revisiones de frontend y backend que funcionan juntas e
 4. Documentá el rollback con las revisiones de destino, el orden, el tratamiento de datos o migraciones y las comprobaciones posteriores. Si se ejecuta, registrá la fecha, el motivo y el resultado en la misma entrada.
 5. Verificá la entrada en `main` del backend antes de cerrar la entrega. Un commit exclusivamente de registro se incluye en la versión que documenta.
 
+## v1.4.0 · 31 de diciembre de 2026 · Nuevo hero de inicio
+
+El inicio estrena un pelaje atigrado que se arremolina alrededor del logo y se peina con el mouse, el logo nuevo en versión clara y oscura, y un título que se despliega letra por letra. Sin aceleración gráfica queda el fondo anterior y con movimiento reducido todo aparece quieto. El título deja de cortarse en tablet.
+
+| Componente | Revisión publicada | Revisión anterior | Despliegue |
+| --- | --- | --- | --- |
+| Frontend | [f7d74ce](https://github.com/FranciscoLarrosa96/gatarsis/commit/f7d74ceb9b65b3037e0997cf1cf93dbacf76bd16) | [f8261d7](https://github.com/FranciscoLarrosa96/gatarsis/commit/f8261d7d4ca5a910b16b9a5dad6223bc7544ae58) | [Vercel](https://vercel.com/francisco-larrosas-projects/gatarsis/4rcvyWysNc4iBkNFciRY5zYrLrd6) |
+| Backend | Sin cambios, sigue [3f70532](https://github.com/FranciscoLarrosa96/gatarsisBack/commit/3f705328c4dc4af22072f3ad31e4b53dc160bd58) | Sin cambios | Sin despliegue |
+
+**Verificación.** Pasaron la compilación de campaña y 327 pruebas del frontend. En producción se comprobó el inicio a 1440, 820 y 390 px, en claro, oscuro y movimiento reducido, y la carga de Corazones, tienda, rifa, adopciones y casos, sin errores JS. No se iniciaron pagos. Pendiente la prueba en celulares reales.
+
+**Despliegue.** Publicado el 31/12/2026 a las 13:29 UTC. Solo frontend, sin cambios de contrato, migraciones ni variables de entorno.
+
+**Reversión.** Ejecutar `git revert f7d74ce` en el frontend y publicar en `main`, o restaurar en Vercel el [despliegue de f8261d7](https://vercel.com/francisco-larrosas-projects/gatarsis/GNvJgL9toS7fk5sc2Lsa343jcPiF). Comprobar que el inicio muestre el logo, el título y el enlace a la campaña. No requiere cambios en el backend ni en los datos.
+
 ## v1.3.0 · 25 de diciembre de 2026 · Aporte manual más simple
 
 El panel permite agregar o corregir la dedicatoria de un aporte manual. El registro manual deja de pedir casillas de autorización: el nombre y la dedicatoria ingresados se publican al confirmar y, sin nombre, el aporte queda anónimo. Los aportes anteriores conservan su estado.
